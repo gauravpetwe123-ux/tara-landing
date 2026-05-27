@@ -2496,7 +2496,7 @@ footer {
     </div>
     <div class="demo-section reveal">
       <h3 class="demo-h3">Don't take our word for it.<br><span class="gradient-text">Walk through Tara yourself.</span></h3>
-      <p class="demo-sub">Interactive demo — no login required. Explore the full interview builder and a live candidate report at your own pace.</p>
+      <p class="demo-sub">Interactive demo — no login required. Explore the full interview experience at your own pace.</p>
       <div class="demo-frame">
         <div class="demo-browser-bar">
           <div class="browser-dot"></div>
@@ -2730,11 +2730,11 @@ footer {
     <div class="faq-panel active" id="faq-0">
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">What is Tara, exactly? <span class="faq-chevron">⌄</span></div>
-        <div class="faq-a"><div class="faq-a-inner">Tara is iMocha's voice-based conversational AI interview agent. It conducts live, adaptive interviews with candidates, evaluates responses across five competency criteria, and generates structured PDF reports — fully autonomously. Voice layer: Retell.ai (STT + TTS). Evaluation: GPT OSS 120B, configured with domain-specific prompts and scoring guardrails.</div></div>
+        <div class="faq-a"><div class="faq-a-inner">Tara is iMocha's voice-based conversational AI interview agent. It runs live, adaptive interviews end-to-end — asking, probing, evaluating — and ships a structured report the moment the interview wraps. Powered by our own evaluation engine, calibrated to each role with domain-specific prompts and bias-audited scoring rubrics.</div></div>
       </div>
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">How long do interviews take? <span class="faq-chevron">⌄</span></div>
-        <div class="faq-a"><div class="faq-a-inner">Interviews typically run 5–10 minutes, with a current 20-minute upper limit. Custom time windows are available per client needs.</div></div>
+        <div class="faq-a"><div class="faq-a-inner">Roughly 20 minutes for a standard role. Tara extends the conversation when a candidate's probes need more depth — and wraps faster when the signal is conclusive. The interview length flexes with the candidate, not the clock.</div></div>
       </div>
     </div>
     <div class="faq-panel" id="faq-1">
@@ -2754,31 +2754,27 @@ footer {
     <div class="faq-panel" id="faq-2">
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">Is Tara's interviewing truly adaptive? <span class="faq-chevron">⌄</span></div>
-        <div class="faq-a"><div class="faq-a-inner">Yes — this is Tara's core differentiator. It doesn't follow a fixed script. If an answer is incomplete, it probes. If it's strong, it escalates complexity. It continues until GPT OSS 120B's confidence threshold for that skill is satisfied, then moves on. No two interviews are identical. Every score reflects genuine capability.</div></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes — this is Tara's core differentiator. There's no fixed dialogue script — only a fixed <strong>interview blueprint</strong> made up of the role-relevant competencies that need to be evaluated. From there, Tara runs the conversation freely: if an answer is incomplete, it probes; if it's strong, it escalates complexity; it stops as soon as it has enough signal on that competency, then moves to the next. No two interviews are identical — every score reflects genuine capability.</div></div>
       </div>
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">Can Tara modulate its voice quality and speed? <span class="faq-chevron">⌄</span></div>
         <div class="faq-a"><div class="faq-a-inner">Not currently supported — but voice modulation (quality, pace, and tone control) is actively in our product pipeline. We'll announce this when it ships.</div></div>
       </div>
-      <div class="faq-item" onclick="toggleFaq(this)">
-        <div class="faq-q">Can the interview length be changed? <span class="faq-chevron">⌄</span></div>
-        <div class="faq-a"><div class="faq-a-inner">Currently, Tara runs a standard fixed interview of approximately 20 minutes. Custom duration controls are on the roadmap.</div></div>
-      </div>
     </div>
     <div class="faq-panel" id="faq-3">
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">How does the scoring model work? <span class="faq-chevron">⌄</span></div>
-        <div class="faq-a"><div class="faq-a-inner">Each skill is scored across five criteria by GPT OSS 120B: Accuracy, Depth, Clarity, Problem-Solving, and Communication — each rated 0–5. These sum to a Total Skill Score out of 25, mapped to a Skill Level from 1 (Novice) to 5 (Expert). Every note cites specific candidate statements as evidence. No hallucination, no fabricated scores.</div></div>
+        <div class="faq-a"><div class="faq-a-inner">Tara's evaluation engine scores each skill across five criteria — Accuracy, Depth, Clarity, Problem-Solving, and Communication — each rated 0–5. The criteria sum to a Total Skill Score out of 25, mapped to a Skill Level from 1 (Novice) to 5 (Expert). Every note cites specific candidate statements as evidence. No hallucination, no fabricated scores.</div></div>
       </div>
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">What's in the report? <span class="faq-chevron">⌄</span></div>
-        <div class="faq-a"><div class="faq-a-inner">Every report includes: a Skill Summary Table with star ratings and AI Evaluation Notes; Strengths and Areas for Improvement; a final Recommendation (Proceed / Needs Further Evaluation / Not Suitable) with a written rationale; full audio recording; and a complete timestamped transcript.</div></div>
+        <div class="faq-a"><div class="faq-a-inner">A decision-ready snapshot for every interview: a <strong>Skill Summary</strong> with star ratings and AI Evaluation Notes per competency; clearly tagged <strong>Strengths</strong> and <strong>Areas of Improvement</strong>; a final <strong>Recommendation</strong> (Proceed / Needs Further Evaluation / Not Suitable) with a written rationale; and the full <strong>audio recording</strong> with a timestamped transcript so every claim can be traced back to a verbatim moment.</div></div>
       </div>
     </div>
     <div class="faq-panel" id="faq-4">
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">How does Tara handle accents and language differences? <span class="faq-chevron">⌄</span></div>
-        <div class="faq-a"><div class="faq-a-inner">Retell.ai's STT normalises for accents, pauses, and pronunciation variations across global speech patterns. GPT OSS 120B evaluates semantic meaning — what was said — not how it was delivered. Skill scoring is completely decoupled from language fluency or verbal style. Accent ≠ Ability.</div></div>
+        <div class="faq-a"><div class="faq-a-inner">Tara normalises across accents, pauses, and pronunciation variations from every global speech pattern, and evaluates <em>what</em> was said — not <em>how</em> it was delivered. Skill scoring is fully decoupled from language fluency or verbal style. Accent ≠ Ability.</div></div>
       </div>
       <div class="faq-item" onclick="toggleFaq(this)">
         <div class="faq-q">How is candidate data protected? <span class="faq-chevron">⌄</span></div>
@@ -2793,17 +2789,6 @@ footer {
   <div class="cta-glow"></div>
   <div class="cta-waveform" id="cta-waveform"></div>
   <div class="container" style="position:relative">
-    <div class="trs-cta-strip reveal">
-      <div class="trs-cluster">
-        <div class="trs-avatar"><svg><use href="#trs-amara"/></svg></div>
-        <div class="trs-avatar"><svg><use href="#trs-lars"/></svg></div>
-        <div class="trs-avatar"><svg><use href="#trs-mei"/></svg></div>
-        <div class="trs-avatar"><svg><use href="#trs-marcus"/></svg></div>
-        <div class="trs-avatar"><svg><use href="#trs-sofia"/></svg></div>
-        <div class="trs-avatar"><svg><use href="#trs-priya"/></svg></div>
-      </div>
-      <div class="trs-cta-label">Candidates waiting to be evaluated fairly</div>
-    </div>
     <h2 class="cta-h2 reveal gradient-text">Your next great hire<br>is already out there.<br>Tara will surface them.</h2>
     <p class="cta-sub reveal">Start with a live demo. See Tara interview a real candidate. Review an actual report. Make the call yourself.</p>
     <div class="cta-row reveal">
@@ -2856,7 +2841,7 @@ footer {
     <div class="footer-bottom">
       <div>
         <div class="footer-copyright">© 2025 iMocha, Inc. All rights reserved.</div>
-        <div class="footer-powered">Voice powered by Retell.ai · Evaluation powered by GPT OSS 120B</div>
+        <div class="footer-powered">Built on iMocha's evaluation engine</div>
       </div>
       <div class="footer-contact">
         <a href="tel:+14089155185">+1 (408) 915 5185</a>
