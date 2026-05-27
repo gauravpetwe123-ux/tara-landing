@@ -1,0 +1,3175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tara AI — iMocha's Conversational AI Interviewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A0F;
+  --surface: #111118;
+  --surface2: #16161F;
+  --accent: #6C47FF;
+  --accent2: #FF5C1A;
+  --text: #F0F0FA;
+  --text2: #8888AA;
+  --border: rgba(255,255,255,0.07);
+  --font: 'Inter', sans-serif;
+  --radius: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ── UTILS ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+.gradient-text {
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.violet-text { color: var(--accent); }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  font-family: var(--font);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,71,255,0.45); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  font-family: var(--font);
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-lg { padding: 16px 36px; font-size: 16px; border-radius: 14px; }
+
+/* scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10,10,15,0.8);
+  border-bottom: 1px solid var(--border);
+  height: 64px;
+  display: flex; align-items: center;
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%;
+  padding: 0 40px;
+}
+.nav-left { display: flex; align-items: center; gap: 12px; }
+.nav-logo { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+.nav-badge {
+  background: rgba(108,71,255,0.15);
+  border: 1px solid rgba(108,71,255,0.4);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+}
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+  transition: color 0.2s;
+  position: relative;
+  padding-bottom: 4px;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); }
+.nav-links a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-demo-btn {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(108,71,255,0); }
+  50% { box-shadow: 0 0 16px 4px rgba(108,71,255,0.35); }
+}
+
+/* ── FOLD 1: HERO ── */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 80px;
+  overflow: hidden;
+}
+#hero-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+.hero-glow {
+  position: absolute;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,71,255,0.18) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(108,71,255,0.1);
+  border: 1px solid rgba(108,71,255,0.35);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+.hero-h1 {
+  font-size: clamp(52px, 6vw, 76px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+}
+.hero-h1 {
+  background: linear-gradient(135deg, #fff 20%, var(--accent) 60%, #9B79FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 18px;
+  color: var(--text2);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 36px;
+}
+.hero-sub strong { color: var(--text); font-weight: 600; }
+.hero-cta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+.hero-trust {
+  font-size: 12px;
+  color: var(--text2);
+  display: flex; gap: 16px; flex-wrap: wrap;
+}
+.hero-trust span { display: flex; align-items: center; gap: 6px; }
+.hero-trust span::before { content: '·'; color: var(--accent); }
+.hero-trust span:first-child::before { display: none; }
+
+/* ── HERO VISUAL: unified live-interview card ── */
+/* ── HERO VISUAL: chat interview interface ── */
+.hero-visual { position: relative; height: 560px; }
+.iv-card {
+  position: absolute; inset: 0;
+  background: var(--surface);
+  border: 1px solid rgba(108,71,255,0.28);
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(108,71,255,0.06), 0 24px 70px rgba(108,71,255,0.3), 0 4px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+  display: flex; flex-direction: column;
+  animation: iv-float 5s ease-in-out infinite;
+}
+@keyframes iv-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+/* ── Header ── */
+.iv-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px;
+  background: rgba(108,71,255,0.1);
+  border-bottom: 1px solid rgba(108,71,255,0.16);
+  flex-shrink: 0;
+}
+.iv-live { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--text); }
+.iv-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #FF5C1A;
+  animation: iv-dot-pulse 1.8s ease-out infinite;
+}
+@keyframes iv-dot-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255,92,26,0.7); }
+  70%  { box-shadow: 0 0 0 7px rgba(255,92,26,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,92,26,0); }
+}
+.iv-timer { font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.iv-timer-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.iv-timer-icon { width: 12px; height: 12px; color: var(--text2); flex-shrink: 0; opacity: 0.85; }
+.iv-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 100px;
+  background: linear-gradient(135deg, var(--accent), #9B79FF); color: #fff;
+}
+
+/* ── Chat area ── */
+.iv-chat {
+  flex: 1; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 8px;
+  overflow: hidden;
+}
+.iv-row { display: flex; align-items: flex-end; gap: 8px; }
+.iv-row.tara { flex-direction: row; }
+.iv-row.cand  { flex-direction: row-reverse; }
+.iv-row.iv-old { opacity: 0.38; }
+
+/* Tara avatar */
+.iv-av-tara {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent) 0%, #9B79FF 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; box-shadow: 0 0 14px rgba(108,71,255,0.5);
+}
+
+/* Candidate avatar (single neutral silhouette) */
+.iv-cand-av {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+.iv-cand-av svg { width: 100%; height: 100%; display: block; }
+
+/* Bubbles */
+.iv-bub {
+  max-width: calc(100% - 64px);
+  padding: 8px 11px; border-radius: 14px;
+  font-size: 12px; line-height: 1.5; color: var(--text);
+}
+.iv-row.tara .iv-bub {
+  background: rgba(108,71,255,0.14);
+  border: 1px solid rgba(108,71,255,0.24);
+  border-bottom-left-radius: 3px;
+}
+.iv-row.cand .iv-bub {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-bottom-right-radius: 3px;
+  color: var(--text2);
+}
+
+/* Waveform — inline below Tara's active bubble */
+.iv-waveform {
+  display: flex; align-items: center; gap: 2px;
+  height: 18px; margin-top: 5px; padding-left: 2px;
+}
+.iv-bar {
+  width: 3px; border-radius: 2px; flex-shrink: 0;
+  background: linear-gradient(to top, var(--accent), #9B79FF);
+  animation: iv-wave 1.2s ease-in-out infinite;
+}
+.iv-bar:nth-child(1)  { animation-delay:0.00s }
+.iv-bar:nth-child(2)  { animation-delay:0.07s }
+.iv-bar:nth-child(3)  { animation-delay:0.14s }
+.iv-bar:nth-child(4)  { animation-delay:0.21s }
+.iv-bar:nth-child(5)  { animation-delay:0.28s }
+.iv-bar:nth-child(6)  { animation-delay:0.35s }
+.iv-bar:nth-child(7)  { animation-delay:0.42s }
+.iv-bar:nth-child(8)  { animation-delay:0.35s }
+.iv-bar:nth-child(9)  { animation-delay:0.28s }
+.iv-bar:nth-child(10) { animation-delay:0.21s }
+.iv-bar:nth-child(11) { animation-delay:0.14s }
+.iv-bar:nth-child(12) { animation-delay:0.07s }
+@keyframes iv-wave { 0%,100%{height:3px} 50%{height:16px} }
+
+/* Typing dots */
+.iv-typing { display: flex; gap: 4px; align-items: center; padding: 2px 0; }
+.iv-tdot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--text2);
+  animation: iv-tdot-bounce 1.2s ease-in-out infinite;
+}
+.iv-tdot:nth-child(2) { animation-delay:0.2s }
+.iv-tdot:nth-child(3) { animation-delay:0.4s }
+@keyframes iv-tdot-bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+/* ── Skill scores (5-star calibration) ── */
+.iv-skills {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.iv-skills-label {
+  font-size: 10px; color: var(--text2); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.iv-skills-label::after { content:''; flex:1; height:1px; background:var(--border); }
+.iv-skill {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 8px; margin: 0 -8px;
+  border-radius: 7px;
+  transition: background-color 0.4s ease;
+}
+.iv-skill-name {
+  flex: 1; font-size: 11.5px; color: var(--text2); line-height: 1.25;
+}
+.iv-stars {
+  display: flex; gap: 3px; flex-shrink: 0;
+}
+.iv-star {
+  width: 13px; height: 13px;
+  fill: rgba(255,255,255,0.10);
+  transition: fill 0.28s cubic-bezier(0.22,1,0.36,1), transform 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.iv-star.filled {
+  fill: #9B79FF;
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 4px rgba(155,121,255,0.55));
+}
+/* Active calibration highlight */
+.iv-skill.calibrating {
+  background-color: rgba(108,71,255,0.12);
+  box-shadow: inset 0 0 0 1px rgba(108,71,255,0.22);
+}
+.iv-skill.calibrating .iv-skill-name {
+  color: var(--text);
+}
+.iv-skill.calibrating .iv-skill-name::after {
+  content: ' · calibrating';
+  font-size: 9.5px; font-weight: 600;
+  color: #9B79FF; letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-left: 4px;
+}
+
+/* ── FOLD 2: LOGO RAIL ── */
+#logos {
+  padding: 56px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.logos-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 32px;
+}
+.marquee-wrapper { overflow: hidden; }
+.marquee-track {
+  display: flex; gap: 64px;
+  width: max-content;
+  animation: marquee-right 35s linear infinite;
+}
+.marquee-track.reverse { animation: marquee-left 35s linear infinite; margin-top: 24px; }
+.marquee-track:hover { animation-play-state: paused; }
+@keyframes marquee-right { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-left { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.logo-item {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text2);
+  opacity: 0.45;
+  white-space: nowrap;
+  transition: opacity 0.3s, color 0.3s;
+  letter-spacing: -0.3px;
+}
+.logo-item:hover { opacity: 1; color: var(--text); }
+
+/* ── FOLD 3: PROBLEM → SOLUTION ── */
+#problem { padding: 120px 0 0; }
+.problem-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.problem-h2 { font-size: clamp(36px,4vw,52px); font-weight: 800; line-height: 1.15; letter-spacing: -1.5px; margin-bottom: 40px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.stat-card:hover { border-color: rgba(108,71,255,0.3); transform: translateX(4px); }
+.stat-card-num { font-size: 28px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+.stat-card-desc { font-size: 14px; color: var(--text2); line-height: 1.6; }
+.stat-card-icon { font-size: 22px; margin-bottom: 8px; }
+
+/* ── Funnel illustration: proportional + annotated drop-off ── */
+.funnel-art {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  padding: 4px 0;
+}
+.funnel-eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text2);
+  text-align: center;
+  margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.funnel-eyebrow::before, .funnel-eyebrow::after {
+  content: ''; height: 1px; width: 28px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+}
+.funnel-tier {
+  align-self: center;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+  border: 1px solid;
+  border-radius: 12px;
+  padding: 14px 22px;
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s;
+  backdrop-filter: blur(4px);
+}
+.funnel-tier:hover { transform: scale(1.025); }
+.funnel-tier .ft-num {
+  font-size: 32px; font-weight: 800;
+  line-height: 1; letter-spacing: -1.2px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.funnel-tier .ft-label {
+  font-size: 12.5px; color: var(--text2);
+  line-height: 1.35;
+  text-align: right;
+  font-weight: 500;
+}
+/* Tier widths: visually narrowing from 100% → 35% to read as a funnel */
+.funnel-tier-1 { width: 100%; background: rgba(108,71,255,0.18); border-color: rgba(108,71,255,0.45); box-shadow: 0 6px 28px -10px rgba(108,71,255,0.45); }
+.funnel-tier-1 .ft-num   { color: #FFFFFF; }
+.funnel-tier-1 .ft-label { color: #E0DAFA; }
+
+.funnel-tier-2 { width: 72%; background: rgba(108,71,255,0.12); border-color: rgba(108,71,255,0.30); }
+.funnel-tier-2 .ft-num   { color: #C7B9FF; }
+
+.funnel-tier-3 { width: 54%; background: rgba(255,140,90,0.09); border-color: rgba(255,140,90,0.30); }
+.funnel-tier-3 .ft-num   { color: #FFB088; }
+
+.funnel-tier-4 { width: 38%; background: rgba(255,92,26,0.16); border-color: rgba(255,92,26,0.55); box-shadow: 0 6px 24px -10px rgba(255,92,26,0.40); }
+.funnel-tier-4 .ft-num   { color: var(--accent2); }
+.funnel-tier-4 .ft-label { color: #FFC9B5; }
+
+/* Minimal connector between tiers */
+.funnel-link {
+  align-self: center;
+  width: 1px; height: 18px;
+  background: linear-gradient(to bottom, rgba(255,140,90,0.55), rgba(255,140,90,0.05));
+}
+
+
+/* Violet sweep divider */
+.sweep-divider {
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin: 80px 0;
+  animation: sweep 3s ease-in-out infinite;
+}
+@keyframes sweep { 0%,100% { opacity:0.5; } 50% { opacity:1; } }
+
+/* Solution section */
+#solution { padding: 0 0 120px; }
+.solution-inner { text-align: center; }
+.solution-text { max-width: 640px; margin: 0 auto; }
+.solution-h2 { font-size: clamp(40px,5vw,56px); font-weight: 800; line-height: 1.1; letter-spacing: -2px; margin-bottom: 24px; }
+.solution-body { font-size: 17px; color: var(--text2); line-height: 1.8; margin-bottom: 56px; }
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+  align-items: stretch;
+}
+.pillar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 28px;
+  text-align: left;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.pillar-card:hover { border-color: rgba(108,71,255,0.35); box-shadow: 0 8px 32px rgba(108,71,255,0.07); }
+.pillar-card.pillar-accent {
+  border-color: rgba(108,71,255,0.45);
+  background: linear-gradient(160deg, rgba(108,71,255,0.1) 0%, var(--surface) 70%);
+}
+.pillar-icon { font-size: 28px; margin-bottom: 16px; line-height: 1; }
+.pillar-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; line-height: 1.3; color: var(--text); }
+.pillar-desc { font-size: 13px; color: var(--text2); line-height: 1.7; }
+@media (max-width: 900px) { .pillars { grid-template-columns: 1fr 1fr; } }
+
+/* ── FOLD 4: HOW IT WORKS ── */
+#how-it-works { padding: 120px 0; background: var(--surface); }
+.hiw-intro { text-align: center; margin-bottom: 80px; }
+.hiw-h2 { font-size: clamp(36px,4vw,52px); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 16px; }
+.hiw-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.steps-list { display: flex; flex-direction: column; gap: 0; }
+.step-item {
+  display: flex; gap: 24px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+.step-item:last-child { border-bottom: none; }
+.step-item.active { opacity: 1; }
+.step-item:not(.active) { opacity: 0.45; }
+.step-num {
+  font-size: 56px;
+  font-weight: 800;
+  color: rgba(108,71,255,0.15);
+  line-height: 1;
+  min-width: 60px;
+  transition: color 0.3s;
+}
+.step-item.active .step-num { color: var(--accent); }
+.step-content {}
+.step-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.step-desc { font-size: 14px; color: var(--text2); line-height: 1.7; }
+
+/* Step UI mockups */
+.step-mockup-area {
+  position: sticky;
+  top: 100px;
+}
+.step-mockup {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  display: none;
+}
+.step-mockup.active { display: block; }
+.mockup-field {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--text2);
+}
+.mockup-field.filled { color: var(--text); border-color: rgba(108,71,255,0.3); }
+.skill-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(108,71,255,0.12);
+  border: 1px solid rgba(108,71,255,0.3);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 4px;
+}
+.mode-toggle {
+  display: flex; background: var(--surface2); border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 16px;
+}
+.mode-btn {
+  flex: 1; text-align: center; padding: 10px; border-radius: 7px;
+  font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text2);
+}
+.mode-btn.active { background: var(--accent); color: #fff; }
+
+/* ── Step 1 · Language dropdown ── */
+.mockup-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+}
+.mockup-select-label { color: var(--text2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-right: 12px; }
+.mockup-select-val { flex: 1; }
+.mockup-select-chev { color: var(--text2); font-size: 12px; }
+.mockup-select.lang { border-color: rgba(108,71,255,0.3); }
+
+/* ── Step 2 · AI-inferred Skills (accordion + questions) ── */
+/* Step 2 view crossfade — classy, slow ease */
+#m2-view-skills, #m2-view-questions {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+#m2-view-skills.m2-fading, #m2-view-questions.m2-fading {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+#m2-view-skills.m2-entering, #m2-view-questions.m2-entering {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.m2-section { margin-bottom: 16px; }
+.m2-section:last-child { margin-bottom: 0; }
+.m2-section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.m2-section-head .card-label { margin-bottom: 0; }
+.m2-badge {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
+  color: var(--accent); text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: rgba(108,71,255,0.14);
+  border: 1px solid rgba(108,71,255,0.28);
+}
+.m2-duration-pill {
+  font-size: 11px; font-weight: 600; color: var(--text2);
+  padding: 4px 11px; border-radius: 100px;
+  background: var(--surface2); border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.m2-meta {
+  font-size: 11px; color: var(--text2);
+  margin-bottom: 14px; text-align: right;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.m2-skills-accordion { display: flex; flex-direction: column; gap: 10px; }
+.m2-skill {
+  background: var(--surface2);
+  border: 1px solid rgba(108,71,255,0.22);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.m2-skill-head {
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.m2-skill-name { font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+.m2-skill-meta { display: flex; align-items: center; gap: 8px; }
+.m2-prof {
+  font-size: 10.5px; font-weight: 600;
+  padding: 3px 9px; border-radius: 100px;
+  background: rgba(108,71,255,0.16);
+  color: #C7B9FF;
+  border: 1px solid rgba(108,71,255,0.28);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.m2-tasks-pill {
+  font-size: 10.5px; font-weight: 600;
+  color: var(--text2);
+  padding: 3px 9px; border-radius: 100px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.m2-tasks-sub {
+  font-size: 10px; font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  padding: 12px 14px 0 14px;
+}
+.m2-task-list {
+  list-style: none;
+  padding: 6px 14px 14px 14px;
+  margin: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.m2-task-list li {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.55;
+  padding-left: 18px;
+  position: relative;
+}
+.m2-task-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 2px; top: 0;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.m2-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 18px 0;
+}
+
+.m2-question-note {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 10px 13px;
+  background: rgba(108,71,255,0.10);
+  border: 1px solid rgba(108,71,255,0.22);
+  border-radius: 10px;
+  font-size: 11.5px; line-height: 1.5;
+  color: #D7CCFF;
+  margin-bottom: 12px;
+}
+.m2-note-icon {
+  color: var(--accent); font-size: 13px;
+  flex-shrink: 0; line-height: 1.4;
+}
+
+.m2-questions { display: flex; flex-direction: column; gap: 8px; }
+.m2-q {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+}
+.m2-q:nth-child(2) { border-left-color: #9B79FF; }
+.m2-q:nth-child(3) { border-left-color: var(--accent2); }
+.m2-q-tag {
+  font-size: 10.5px; font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.m2-q-tag .m2-q-num { color: var(--accent); margin-left: 4px; }
+.m2-q-text {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.55;
+  letter-spacing: -0.1px;
+}
+
+/* ── Step 3 · AI Mode (smart) & Manual Mode (razor-sharp) ── */
+.m3-ai-intro {
+  display: flex; align-items: center; gap: 9px;
+  padding: 11px 13px;
+  background: linear-gradient(135deg, rgba(108,71,255,0.12), rgba(155,121,255,0.08));
+  border: 1px solid rgba(108,71,255,0.28);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--text);
+}
+.m3-ai-spark {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #9B79FF);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px;
+  box-shadow: 0 0 12px rgba(108,71,255,0.6);
+  flex-shrink: 0;
+  animation: m3-spark-pulse 2.4s ease-in-out infinite;
+}
+@keyframes m3-spark-pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(108,71,255,0.6); }
+  50%      { box-shadow: 0 0 18px rgba(108,71,255,0.95); }
+}
+.m3-ai-intro-text strong { color: var(--text); font-weight: 700; }
+.m3-ai-intro-text .m3-ai-sub { color: var(--text2); display: block; margin-top: 2px; font-size: 11px; }
+
+.m3-ai-grid {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 14px;
+}
+.m3-ai-row {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 13px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 12px;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.m3-ai-row:hover { border-color: rgba(108,71,255,0.30); transform: translateX(2px); }
+.m3-ai-lbl {
+  font-size: 10.5px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.m3-ai-val { color: var(--text); font-weight: 500; line-height: 1.35; }
+.m3-ai-tick {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: rgba(108,71,255,0.18);
+  border: 1px solid rgba(108,71,255,0.4);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent); font-size: 9px; font-weight: 800;
+}
+
+.m3-manual-tooltip {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 14px;
+  background: linear-gradient(135deg, rgba(255,92,26,0.10), rgba(255,140,90,0.06));
+  border: 1px solid rgba(255,92,26,0.32);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.m3-tt-icon {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: rgba(255,92,26,0.18);
+  border: 1px solid rgba(255,92,26,0.4);
+  color: var(--accent2);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+}
+.m3-tt-icon-svg { width: 12px; height: 12px; }
+.m3-manual-tooltip strong { color: var(--text); font-weight: 700; }
+.m3-manual-tooltip .m3-tt-sub { color: var(--text2); font-size: 11px; display: block; margin-top: 2px; }
+
+/* Architecture */
+#architecture { padding: 80px 0 120px; }
+.arch-intro { text-align: center; margin-bottom: 60px; }
+.arch-h3 { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+.arch-diagram {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.arch-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 24px;
+  flex: 1;
+  min-width: 180px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+}
+.arch-node:hover { border-color: rgba(108,71,255,0.4); box-shadow: 0 0 24px rgba(108,71,255,0.08); }
+.arch-node-icon { font-size: 26px; margin-bottom: 12px; }
+.arch-node-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px; line-height: 1.35; }
+.arch-node-item { font-size: 12px; color: var(--text2); padding: 2px 0; line-height: 1.5; }
+.arch-arrow {
+  font-size: 22px; color: var(--accent);
+  margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 4px;
+  flex-shrink: 0;
+  animation: arrow-bounce-h 1.5s ease-in-out infinite;
+  align-self: center;
+}
+@keyframes arrow-bounce-h { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
+.arch-start, .arch-end {
+  background: rgba(108,71,255,0.1);
+  border: 1px solid rgba(108,71,255,0.35);
+  border-radius: 12px;
+  padding: 20px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 110px;
+}
+.arch-start-icon, .arch-end-icon { font-size: 24px; }
+@media (max-width: 900px) {
+  .arch-diagram { flex-direction: column; }
+  .arch-arrow { transform: rotate(90deg); padding: 4px 0; }
+  @keyframes arrow-bounce-h { 0%,100%{transform:rotate(90deg) translateX(0)} 50%{transform:rotate(90deg) translateX(4px)} }
+}
+.compliance-chips {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  margin-top: 40px;
+}
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+
+/* ── FOLD 5: FEATURES BENTO (retained for grid utilities) ── */
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 16px;
+}
+.bento-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.bento-tile:hover {
+  border-color: rgba(108,71,255,0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(108,71,255,0.12);
+}
+.bento-large { grid-column: span 2; }
+.bento-full { grid-column: span 3; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.bento-icon { font-size: 32px; margin-bottom: 16px; }
+.bento-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.bento-desc { font-size: 14px; color: var(--text2); line-height: 1.7; }
+.bento-tag {
+  display: inline-block;
+  background: rgba(108,71,255,0.12);
+  border: 1px solid rgba(108,71,255,0.3);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 16px;
+  letter-spacing: 0.04em;
+}
+
+/* ── ATS INTEGRATION ── */
+#ats-integration { padding: 120px 0; background: var(--surface); }
+.ats-header { text-align: center; margin-bottom: 64px; }
+.ats-h2 { font-size: clamp(36px,4vw,52px); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin: 12px 0 16px; }
+.ats-sub { font-size: 16px; color: var(--text2); max-width: 520px; margin: 0 auto; line-height: 1.7; }
+.ats-outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.ats-outcome-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 28px;
+  transition: border-color 0.3s, transform 0.3s;
+  display: flex;
+  flex-direction: column;
+}
+.ats-outcome-card:hover { border-color: rgba(108,71,255,0.4); transform: translateY(-3px); }
+.ats-outcome-icon { font-size: 30px; margin-bottom: 18px; }
+.ats-outcome-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.ats-outcome-desc { font-size: 13px; color: var(--text2); line-height: 1.7; }
+.ats-platforms {
+  display: flex; align-items: stretch;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+.ats-platform-item {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 22px 12px;
+  border-right: 1px solid var(--border);
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  transition: background 0.2s, color 0.2s;
+  text-align: center;
+}
+.ats-platform-item:last-child { border-right: none; }
+.ats-platform-item:hover { background: rgba(108,71,255,0.05); color: var(--text); }
+.ats-platform-icon { font-size: 20px; }
+.ats-tagline {
+  font-size: 14px; color: var(--text2);
+  text-align: center; line-height: 1.7;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--border);
+}
+.ats-tagline em { color: var(--text); font-style: normal; font-weight: 600; }
+@media (max-width: 900px) {
+  .ats-outcomes { grid-template-columns: 1fr; }
+  .ats-platforms { flex-wrap: wrap; }
+  .ats-platform-item { flex: 1 1 33%; border-bottom: 1px solid var(--border); }
+}
+
+/* ── FOLD 6: USE CASES ── */
+#use-cases { padding: 120px 0; background: var(--bg); }
+.use-cases-intro { text-align: center; margin-bottom: 60px; }
+.use-cases-h2 { font-size: clamp(36px,4vw,52px); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 12px; }
+.use-case-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.use-case-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  transition: border-color 0.3s;
+}
+.use-case-card:hover { border-color: rgba(108,71,255,0.35); }
+.uc-icon { font-size: 28px; margin-bottom: 12px; }
+.uc-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+.uc-desc { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 16px; }
+.uc-outcome { font-size: 13px; color: var(--accent); font-weight: 600; }
+.uc-outcome::before { content: '✓ '; }
+.pill-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 60px; }
+.pill {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  transition: border-color 0.2s, color 0.2s;
+}
+.pill:hover { border-color: var(--accent); color: var(--accent); }
+.demo-section { text-align: center; }
+.demo-h3 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+.demo-sub { font-size: 15px; color: var(--text2); margin-bottom: 32px; }
+.demo-frame {
+  background: #1a1a2e;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  max-width: 900px;
+  margin: 0 auto 32px;
+  position: relative;
+}
+.demo-browser-bar {
+  background: #0d0d1a;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.browser-dot { width: 10px; height: 10px; border-radius: 50%; }
+.browser-dot:nth-child(1) { background: #FF5F57; }
+.browser-dot:nth-child(2) { background: #FFBD2E; }
+.browser-dot:nth-child(3) { background: #28CA41; }
+.browser-url {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 4px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  margin-left: 8px;
+  flex: 1; max-width: 300px;
+}
+.demo-placeholder {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
+  color: var(--text2);
+}
+.demo-play-btn {
+  width: 64px; height: 64px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.demo-play-btn:hover { transform: scale(1.1); }
+
+/* ── FOLD 7: SCORING + ROI ── */
+#scoring { padding: 120px 0; }
+.scoring-intro { text-align: center; margin-bottom: 64px; }
+.scoring-h2 { font-size: clamp(36px,4vw,52px); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 12px; }
+.scoring-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 40px;
+}
+.scoring-table { width: 100%; border-collapse: collapse; }
+.scoring-table th {
+  text-align: left;
+  padding: 16px 24px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+}
+.scoring-table td {
+  padding: 16px 24px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.scoring-table tr:last-child td { border-bottom: none; }
+.scoring-table tr:hover td { background: rgba(108,71,255,0.04); }
+.scoring-table td:first-child { font-weight: 600; }
+.scoring-table td.range { color: var(--accent); font-weight: 700; font-size: 13px; }
+.scoring-table td.desc { color: var(--text2); font-size: 13px; }
+.scoring-table tr.total-row td { background: rgba(108,71,255,0.06); font-weight: 700; }
+
+.skill-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; margin-bottom: 64px; }
+.skill-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ── AI Interview Report mockup (Evaluation Engine fold) ── */
+.report-section { margin-bottom: 80px; }
+.report-h3 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 40px; text-align: center; }
+.rpt-mockup {
+  background: var(--surface);
+  border: 1px solid rgba(108,71,255,0.18);
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  max-width: 920px;
+  margin: 0 auto;
+  box-shadow: 0 24px 60px -20px rgba(108,71,255,0.25), 0 4px 20px rgba(0,0,0,0.4);
+}
+
+/* Title bar */
+.rpt-title-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 26px;
+  border-bottom: 1px solid var(--border);
+}
+.rpt-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.rpt-title-actions { display: flex; gap: 10px; }
+.rpt-icon-btn {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); cursor: pointer;
+  font-size: 14px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.rpt-icon-btn:hover { color: var(--text); border-color: rgba(108,71,255,0.3); }
+
+/* Meta grid: 4 cells */
+.rpt-meta-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 0.9fr;
+  border-bottom: 1px solid var(--border);
+}
+.rpt-meta-cell {
+  padding: 18px 22px;
+  border-right: 1px solid var(--border);
+}
+.rpt-meta-cell:last-child { border-right: none; }
+.rpt-meta-lbl {
+  font-size: 10.5px; font-weight: 600; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.rpt-meta-val { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 10px; line-height: 1.4; }
+.rpt-cand-av {
+  width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+  border: 2px solid var(--surface);
+  flex-shrink: 0;
+}
+.rpt-cand-av svg { width: 100%; height: 100%; display: block; }
+.rpt-cand-name { font-weight: 700; font-size: 13px; }
+.rpt-cand-email { font-size: 11.5px; color: var(--text2); margin-top: 2px; }
+.rpt-rec-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 100px;
+  background: rgba(34,197,94,0.12);
+  border: 1px solid rgba(34,197,94,0.35);
+  color: #4ADE80;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: -0.1px;
+}
+.rpt-date-icon { color: var(--accent); font-size: 13px; }
+
+/* Tab strip */
+.rpt-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 22px;
+}
+.rpt-tab {
+  padding: 14px 4px;
+  margin-right: 28px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.rpt-tab:hover { color: var(--text); }
+.rpt-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Skill Summary */
+.rpt-body { padding: 24px 26px; }
+.rpt-section-h { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 14px; }
+.rpt-table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.rpt-table-head {
+  display: grid; grid-template-columns: 1.3fr 0.9fr 2.5fr;
+  padding: 12px 20px; background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.rpt-table-head span {
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2);
+}
+.rpt-table-head .rpt-ai-th {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--accent);
+}
+.rpt-row {
+  display: grid; grid-template-columns: 1.3fr 0.9fr 2.5fr;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+  transition: background 0.2s;
+}
+.rpt-row:hover { background: rgba(108,71,255,0.04); }
+.rpt-row:last-child { border-bottom: none; }
+.rpt-skill-name { font-size: 13.5px; font-weight: 600; }
+.rpt-stars { display: flex; gap: 3px; align-items: center; }
+.rpt-star { font-size: 16px; color: rgba(255,255,255,0.13); line-height: 1; }
+.rpt-star.filled { color: var(--accent2); filter: drop-shadow(0 0 4px rgba(255,92,26,0.35)); }
+.rpt-note { font-size: 12.5px; color: var(--text2); line-height: 1.55; }
+
+/* Strengths + Areas */
+.rpt-summary-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-top: 22px;
+}
+.rpt-summary-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+}
+.rpt-summary-card.strengths {
+  background: rgba(34,197,94,0.06);
+  border: 1px solid rgba(34,197,94,0.22);
+}
+.rpt-summary-card.areas {
+  background: rgba(251,191,36,0.05);
+  border: 1px solid rgba(251,191,36,0.25);
+}
+.rpt-summary-h {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: -0.2px;
+}
+.rpt-summary-card.strengths .rpt-summary-h { color: #4ADE80; }
+.rpt-summary-card.areas .rpt-summary-h { color: #FBBF24; }
+.rpt-summary-icon {
+  width: 18px; height: 18px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+}
+.rpt-summary-card.strengths .rpt-summary-icon { background: rgba(34,197,94,0.18); color: #4ADE80; }
+.rpt-summary-card.areas .rpt-summary-icon     { background: rgba(251,191,36,0.18); color: #FBBF24; }
+.rpt-summary-list {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.rpt-summary-list li {
+  font-size: 12.5px; color: var(--text); line-height: 1.55;
+  padding-left: 16px; position: relative;
+}
+.rpt-summary-list li::before {
+  content: '•'; position: absolute; left: 4px; top: 0;
+  color: var(--text2);
+}
+
+/* Audio & Transcriptions view */
+.rpt-audio-player {
+  display: grid;
+  grid-template-columns: 44px 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.rpt-audio-play {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #9B79FF);
+  color: #fff;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(108,71,255,0.4);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.rpt-audio-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.rpt-audio-sub { font-size: 11.5px; color: var(--text2); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.rpt-audio-wave {
+  display: flex; align-items: center; gap: 2.5px;
+  height: 28px; padding: 0 4px;
+}
+.rpt-audio-wave span {
+  display: inline-block;
+  width: 2.5px; border-radius: 2px;
+  background: linear-gradient(to top, var(--accent), #9B79FF);
+  animation: rpt-wave 1.4s ease-in-out infinite;
+}
+.rpt-audio-wave span:nth-child(1)  { animation-delay: 0.00s; height: 8px; }
+.rpt-audio-wave span:nth-child(2)  { animation-delay: 0.05s; height: 14px; }
+.rpt-audio-wave span:nth-child(3)  { animation-delay: 0.10s; height: 20px; }
+.rpt-audio-wave span:nth-child(4)  { animation-delay: 0.15s; height: 12px; }
+.rpt-audio-wave span:nth-child(5)  { animation-delay: 0.20s; height: 22px; }
+.rpt-audio-wave span:nth-child(6)  { animation-delay: 0.25s; height: 16px; }
+.rpt-audio-wave span:nth-child(7)  { animation-delay: 0.30s; height: 10px; }
+.rpt-audio-wave span:nth-child(8)  { animation-delay: 0.35s; height: 24px; }
+.rpt-audio-wave span:nth-child(9)  { animation-delay: 0.40s; height: 18px; }
+.rpt-audio-wave span:nth-child(10) { animation-delay: 0.45s; height: 12px; }
+.rpt-audio-wave span:nth-child(11) { animation-delay: 0.50s; height: 26px; }
+.rpt-audio-wave span:nth-child(12) { animation-delay: 0.45s; height: 20px; }
+.rpt-audio-wave span:nth-child(13) { animation-delay: 0.40s; height: 14px; }
+.rpt-audio-wave span:nth-child(14) { animation-delay: 0.35s; height: 8px;  }
+.rpt-audio-wave span:nth-child(15) { animation-delay: 0.30s; height: 18px; }
+.rpt-audio-wave span:nth-child(16) { animation-delay: 0.25s; height: 22px; }
+.rpt-audio-wave span:nth-child(17) { animation-delay: 0.20s; height: 10px; }
+.rpt-audio-wave span:nth-child(18) { animation-delay: 0.15s; height: 16px; opacity: 0.3; }
+.rpt-audio-wave span:nth-child(19) { animation-delay: 0.10s; height: 12px; opacity: 0.3; }
+.rpt-audio-wave span:nth-child(20) { animation-delay: 0.05s; height: 20px; opacity: 0.3; }
+.rpt-audio-wave span:nth-child(n+21) { background: rgba(255,255,255,0.12); animation: none; height: 14px; }
+.rpt-audio-wave span:nth-child(22) { height: 8px; }
+.rpt-audio-wave span:nth-child(23) { height: 18px; }
+.rpt-audio-wave span:nth-child(24) { height: 12px; }
+.rpt-audio-wave span:nth-child(25) { height: 22px; }
+.rpt-audio-wave span:nth-child(26) { height: 16px; }
+.rpt-audio-wave span:nth-child(27) { height: 10px; }
+.rpt-audio-wave span:nth-child(28) { height: 20px; }
+.rpt-audio-wave span:nth-child(29) { height: 14px; }
+.rpt-audio-wave span:nth-child(30) { height: 8px; }
+.rpt-audio-wave span:nth-child(31) { height: 18px; }
+.rpt-audio-wave span:nth-child(32) { height: 12px; }
+@keyframes rpt-wave { 0%, 100% { transform: scaleY(0.6); } 50% { transform: scaleY(1); } }
+.rpt-audio-time { font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.rpt-transcript { display: flex; flex-direction: column; gap: 14px; }
+.rpt-tr-row {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+}
+.rpt-tr-row.tara { border-left: 3px solid var(--accent); }
+.rpt-tr-row.cand { border-left: 3px solid var(--accent2); }
+.rpt-tr-meta {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 6px;
+}
+.rpt-tr-speaker { font-size: 11.5px; font-weight: 700; color: var(--text); letter-spacing: -0.1px; }
+.rpt-tr-row.tara .rpt-tr-speaker { color: var(--accent); }
+.rpt-tr-row.cand .rpt-tr-speaker { color: var(--accent2); }
+.rpt-tr-time { font-size: 10.5px; color: var(--text2); font-variant-numeric: tabular-nums; font-weight: 600; }
+.rpt-tr-text { font-size: 12.5px; color: var(--text2); line-height: 1.6; }
+.rpt-tr-row.cand .rpt-tr-text { color: var(--text); }
+
+.rpt-audio-footer {
+  margin-top: 20px;
+  display: flex; gap: 18px; flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.rpt-audio-foot-item {
+  font-size: 11.5px; color: var(--text2);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.rpt-audio-foot-item:hover { color: var(--accent); }
+
+/* Recommendation */
+.rpt-recommend {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.rpt-recommend-head {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 10px;
+}
+.rpt-recommend-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+  max-width: 88%;
+}
+
+/* Annotation badges */
+.annotation {
+  position: absolute;
+  width: 24px; height: 24px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  color: #fff;
+  cursor: default;
+}
+
+/* ROI metrics */
+.roi-section { text-align: center; }
+.roi-h3 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 48px; }
+.roi-grid {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 20px;
+}
+.roi-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px 16px;
+}
+.roi-num {
+  font-size: 52px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.roi-label { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* ── FOLD 8: SOCIAL PROOF ── */
+#proof { padding: 120px 0; background: var(--surface); position: relative; overflow: hidden; }
+.proof-bg {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 20% 50%, rgba(108,71,255,0.04) 0%, transparent 60%),
+                    radial-gradient(circle at 80% 50%, rgba(108,71,255,0.04) 0%, transparent 60%);
+}
+.proof-intro { text-align: center; margin-bottom: 60px; position: relative; }
+.proof-h2 { font-size: clamp(36px,4vw,52px); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 12px; }
+.case-study-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 16px;
+  padding: 48px;
+  margin-bottom: 32px;
+  position: relative;
+}
+.case-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.case-logo { font-size: 20px; font-weight: 800; color: var(--text2); }
+.case-tag {
+  background: rgba(108,71,255,0.1);
+  border: 1px solid rgba(108,71,255,0.25);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+}
+.case-quote {
+  font-size: 20px;
+  line-height: 1.6;
+  font-style: italic;
+  color: var(--text);
+  margin-bottom: 20px;
+  max-width: 800px;
+}
+.case-attribution { font-size: 14px; color: var(--text2); margin-bottom: 36px; }
+.case-metrics { display: flex; gap: 24px; flex-wrap: wrap; }
+.case-metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 28px;
+  text-align: center;
+}
+.case-metric-num { font-size: 32px; font-weight: 800; color: var(--accent); }
+.case-metric-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.testimonial-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.testimonial-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+}
+.testimonial-quote { font-size: 15px; line-height: 1.7; font-style: italic; color: var(--text); margin-bottom: 20px; }
+.testimonial-attr { font-size: 13px; color: var(--text2); font-weight: 600; }
+
+/* ── FOLD 9: FAQ ── */
+#faq { padding: 120px 0; }
+.faq-intro { text-align: center; margin-bottom: 60px; }
+.faq-h2 { font-size: clamp(36px,4vw,52px); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 12px; }
+.faq-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; }
+.faq-tab {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.faq-tab.active {
+  background: rgba(108,71,255,0.12);
+  border-color: rgba(108,71,255,0.4);
+  color: var(--accent);
+}
+.faq-panel { display: none; }
+.faq-panel.active { display: block; }
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.faq-item.open { border-color: rgba(108,71,255,0.35); }
+.faq-q {
+  padding: 20px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  user-select: none;
+}
+.faq-q:hover { color: var(--accent); }
+.faq-chevron { font-size: 18px; transition: transform 0.3s; color: var(--text2); }
+.faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--accent); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.3s;
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.8;
+}
+.faq-a-inner { padding: 0 24px 20px; }
+
+/* ── FINAL CTA ── */
+#cta {
+  padding: 160px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,71,255,0.15) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  animation: cta-pulse 4s ease-in-out infinite;
+}
+@keyframes cta-pulse { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.7;} 50%{transform:translate(-50%,-50%) scale(1.15);opacity:1;} }
+.cta-waveform {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 80px;
+  display: flex; align-items: flex-end; justify-content: center; gap: 3px;
+  opacity: 0.08;
+}
+.cta-bar {
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: wave 1.2s ease-in-out infinite;
+}
+.cta-h2 {
+  font-size: clamp(44px,6vw,72px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+  position: relative;
+}
+.cta-sub { font-size: 18px; color: var(--text2); max-width: 500px; margin: 0 auto 40px; line-height: 1.7; position: relative; }
+.cta-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; position: relative; }
+.cta-primary {
+  animation: cta-glow-btn 3s ease-in-out infinite;
+}
+@keyframes cta-glow-btn { 0%,100%{box-shadow:0 0 0 0 rgba(108,71,255,0);} 50%{box-shadow:0 0 24px 6px rgba(108,71,255,0.4);} }
+.trust-footnotes {
+  display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+  margin-top: 32px;
+  font-size: 13px; color: var(--text2);
+  position: relative;
+}
+.trust-note { display: flex; align-items: center; gap: 6px; }
+.trust-note::before { content: '✓'; color: #22c55e; font-weight: 700; }
+
+/* ── TRS: DIVERSE AVATARS ── */
+.trs-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid var(--surface);
+  display: inline-flex;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.trs-avatar svg { width: 100%; height: 100%; display: block; }
+.trs-avatar.sm { width: 34px; height: 34px; border-width: 2px; }
+.trs-avatar.lg { width: 56px; height: 56px; border-width: 3px; }
+.trs-cluster {
+  display: flex; align-items: center;
+}
+.trs-cluster .trs-avatar { margin-left: -12px; transition: transform 0.2s; }
+.trs-cluster .trs-avatar:first-child { margin-left: 0; }
+.trs-cluster .trs-avatar:hover { transform: translateY(-3px) scale(1.1); z-index: 2; }
+.trs-cluster.sm .trs-avatar { margin-left: -8px; }
+/* Fold 2 strip */
+.trs-proof-strip {
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; flex-wrap: wrap;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.trs-proof-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.trs-proof-text strong { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+/* Stat card avatar */
+.stat-card-header { display: flex; align-items: flex-start; justify-content: space-between; }
+/* UC card bottom avatars */
+.uc-avatars { display: flex; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); gap: 10px; }
+.uc-avatar-label { font-size: 11px; color: var(--text2); }
+/* Report avatar */
+.report-avatar { margin-right: 14px; }
+/* Testimonial avatar */
+.testimonial-footer { display: flex; align-items: center; gap: 12px; }
+.testimonial-attr-block { display: flex; flex-direction: column; }
+.testimonial-name { font-size: 13px; color: var(--text); font-weight: 700; }
+.testimonial-role { font-size: 12px; color: var(--text2); }
+/* CTA avatars */
+.trs-cta-strip {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  margin-bottom: 40px;
+  position: relative;
+}
+.trs-cta-label { font-size: 12px; color: var(--text2); letter-spacing: 0.04em; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 64px 0 32px;
+}
+.footer-inner {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 48px;
+}
+.footer-brand { }
+.footer-logo { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+.footer-tagline { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+.social-links { display: flex; gap: 12px; }
+.social-link {
+  width: 36px; height: 36px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  transition: border-color 0.2s;
+}
+.social-link:hover { border-color: var(--accent); }
+.footer-col-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); margin-bottom: 16px; }
+.footer-link {
+  display: block;
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 10px;
+  transition: color 0.2s;
+}
+.footer-link:hover { color: var(--text); }
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+}
+.footer-copyright { font-size: 13px; color: var(--text2); }
+.footer-contact { font-size: 13px; color: var(--text2); display: flex; gap: 20px; flex-wrap: wrap; }
+.footer-contact a:hover { color: var(--text); }
+.footer-powered { font-size: 11px; color: var(--text2); opacity: 0.5; margin-top: 8px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  .problem-inner { grid-template-columns: 1fr; }
+  .hiw-steps { grid-template-columns: 1fr; }
+  .step-mockup-area { position: static; }
+  .bento-grid { grid-template-columns: 1fr; }
+  .bento-large { grid-column: span 1; }
+  .bento-full { grid-column: span 1; grid-template-columns: 1fr; }
+  .use-case-grid { grid-template-columns: 1fr; }
+  .roi-grid { grid-template-columns: repeat(2,1fr); }
+  .testimonial-pair { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .rpt-summary-grid { grid-template-columns: 1fr; }
+  .rpt-meta-grid { grid-template-columns: 1fr 1fr; }
+  .rpt-meta-cell:nth-child(2) { border-right: none; }
+  .rpt-table-head, .rpt-row { grid-template-columns: 1.2fr 0.8fr 2fr; }
+  .nav-links { display: none; }
+  .case-metrics { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── TRS: AVATAR SYMBOL DEFS ── -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Neutral: identity-, geography- & gender-neutral candidate silhouette (used in the hero live-interview widget) -->
+  <symbol id="trs-neutral" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#1F1D2E"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#9C99B8"/>
+    <rect x="16.5" y="29" width="7" height="6" rx="2" fill="#C7C5DC"/>
+    <circle cx="20" cy="20" r="9.5" fill="#C7C5DC"/>
+  </symbol>
+  <!-- Amara: West African woman, deep brown, natural afro, violet shirt -->
+  <symbol id="trs-amara" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#2D1008"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#6C47FF"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#7B3F20"/>
+    <ellipse cx="20" cy="16" rx="11" ry="10" fill="#130600"/>
+    <circle cx="20" cy="22" r="9" fill="#7B3F20"/>
+    <ellipse cx="20" cy="14.5" rx="8.5" ry="4" fill="#130600"/>
+    <circle cx="17" cy="21" r="1.3" fill="#130600"/>
+    <circle cx="23" cy="21" r="1.3" fill="#130600"/>
+    <path d="M17 25 Q20 27.5 23 25" stroke="#130600" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- Lars: Nordic man, pale skin, blonde hair, blue shirt -->
+  <symbol id="trs-lars" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#C8A080"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#3B82F6"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#F5D5C0"/>
+    <ellipse cx="20" cy="14" rx="10" ry="7.5" fill="#C4900A"/>
+    <circle cx="20" cy="22" r="9" fill="#F5D5C0"/>
+    <ellipse cx="20" cy="14.5" rx="9.5" ry="3.5" fill="#C4900A"/>
+    <circle cx="17" cy="21" r="1.2" fill="#3D2B0E"/>
+    <circle cx="23" cy="21" r="1.2" fill="#3D2B0E"/>
+    <path d="M17 25 Q20 27.5 23 25" stroke="#3D2B0E" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- Priya: South Asian woman, warm brown, hair bun, teal shirt -->
+  <symbol id="trs-priya" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#9B5520"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#0D9488"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#C27A3A"/>
+    <ellipse cx="11.5" cy="20" rx="3" ry="7.5" fill="#0D0604"/>
+    <ellipse cx="28.5" cy="20" rx="3" ry="7.5" fill="#0D0604"/>
+    <ellipse cx="20" cy="14" rx="9.5" ry="5.5" fill="#0D0604"/>
+    <circle cx="20" cy="9.5" r="3.5" fill="#0D0604"/>
+    <circle cx="20" cy="22" r="9" fill="#C27A3A"/>
+    <circle cx="17" cy="21" r="1.3" fill="#0D0604"/>
+    <circle cx="23" cy="21" r="1.3" fill="#0D0604"/>
+    <path d="M17 25 Q20 27.5 23 25" stroke="#0D0604" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- Mei: East Asian woman, light skin, black bob, orange shirt -->
+  <symbol id="trs-mei" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#D49060"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#FF5C1A"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#EDB98A"/>
+    <ellipse cx="20" cy="14.5" rx="11" ry="7" fill="#0A0604"/>
+    <rect x="9" y="15" width="5" height="12" rx="2" fill="#0A0604"/>
+    <rect x="26" y="15" width="5" height="12" rx="2" fill="#0A0604"/>
+    <circle cx="20" cy="22" r="9" fill="#EDB98A"/>
+    <rect x="11" y="15" width="18" height="3.5" rx="1.5" fill="#0A0604"/>
+    <circle cx="17" cy="21.5" r="1.1" fill="#0A0604"/>
+    <circle cx="23" cy="21.5" r="1.1" fill="#0A0604"/>
+    <path d="M17 25 Q20 27 23 25" stroke="#0A0604" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- Marcus: African-American man, dark skin, short hair, green shirt -->
+  <symbol id="trs-marcus" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#1E0A04"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#16A34A"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#5C2E10"/>
+    <circle cx="20" cy="22" r="9" fill="#5C2E10"/>
+    <ellipse cx="20" cy="14.5" rx="9.5" ry="5" fill="#150700"/>
+    <circle cx="17" cy="21" r="1.3" fill="#150700"/>
+    <circle cx="23" cy="21" r="1.3" fill="#150700"/>
+    <path d="M17 25 Q20 27.5 23 25" stroke="#150700" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- Sofia: Latina woman, warm tan, wavy dark hair, amber shirt -->
+  <symbol id="trs-sofia" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#A85C20"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#B45309"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#D4854A"/>
+    <ellipse cx="11" cy="23" rx="3.5" ry="9" fill="#2D1500"/>
+    <ellipse cx="29" cy="23" rx="3.5" ry="9" fill="#2D1500"/>
+    <ellipse cx="20" cy="14" rx="10" ry="6.5" fill="#2D1500"/>
+    <circle cx="20" cy="22" r="9" fill="#D4854A"/>
+    <circle cx="17" cy="21" r="1.3" fill="#2D1500"/>
+    <circle cx="23" cy="21" r="1.3" fill="#2D1500"/>
+    <path d="M17 25 Q20 27.5 23 25" stroke="#2D1500" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- Khalid: Middle Eastern man, medium brown, dark hair, slate shirt -->
+  <symbol id="trs-khalid" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#6B3A10"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#475569"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#BA7230"/>
+    <ellipse cx="20" cy="14" rx="10" ry="7" fill="#0D0604"/>
+    <circle cx="20" cy="22" r="9" fill="#BA7230"/>
+    <ellipse cx="20" cy="14.5" rx="9.5" ry="3.5" fill="#0D0604"/>
+    <ellipse cx="20" cy="27.5" rx="4.5" ry="2" fill="#9A5D1E" opacity="0.5"/>
+    <circle cx="17" cy="21" r="1.3" fill="#0D0604"/>
+    <circle cx="23" cy="21" r="1.3" fill="#0D0604"/>
+    <path d="M17 25 Q20 27.5 23 25" stroke="#0D0604" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- Emma: Northern European woman, pale skin, auburn hair, pink shirt -->
+  <symbol id="trs-emma" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#C0806A"/>
+    <ellipse cx="20" cy="42" rx="16" ry="9" fill="#DB2777"/>
+    <rect x="16.5" y="30" width="7" height="8" rx="2" fill="#F7D5C0"/>
+    <ellipse cx="11" cy="22" rx="3.5" ry="9" fill="#9A3412"/>
+    <ellipse cx="29" cy="22" rx="3.5" ry="9" fill="#9A3412"/>
+    <ellipse cx="20" cy="14" rx="10.5" ry="6" fill="#9A3412"/>
+    <circle cx="20" cy="22" r="9" fill="#F7D5C0"/>
+    <circle cx="12" cy="23" r="1.2" fill="#D4A017"/>
+    <circle cx="28" cy="23" r="1.2" fill="#D4A017"/>
+    <circle cx="17" cy="21" r="1.2" fill="#4A2010"/>
+    <circle cx="23" cy="21" r="1.2" fill="#4A2010"/>
+    <path d="M17 25 Q20 27 23 25" stroke="#4A2010" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- ── NAVIGATION ── -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <span class="nav-logo">iMocha</span>
+      <span class="nav-badge">Tara</span>
+    </div>
+    <div class="nav-links">
+      <a href="#how-it-works">How It Works</a>
+      <a href="#features">Features</a>
+      <a href="#use-cases">Use Cases</a>
+      <a href="#scoring">Reports</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn-ghost" onclick="document.getElementById('use-cases').scrollIntoView({behavior:'smooth'})">Watch Demo</button>
+      <button class="btn-primary nav-demo-btn" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Book a Demo →</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── FOLD 1: HERO ── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <h1 class="hero-h1 reveal">
+        The AI Agent<br>That Interviews<br>Like Your Best<br>Recruiter. 24/7.
+      </h1>
+      <p class="hero-sub reveal">
+        Transform talent screening with an AI-powered interview agent that conducts, evaluates, and summarises candidate interviews autonomously — delivering instant, bias-free, skills-based hiring signals at any scale.<br><br>
+        <strong>No scheduling. No wait. No wasted hours.</strong>
+      </p>
+      <div class="hero-cta reveal">
+        <button class="btn-primary btn-lg cta-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Book a Live Demo</button>
+        <button class="btn-ghost btn-lg" onclick="document.getElementById('use-cases').scrollIntoView({behavior:'smooth'})">▶ &nbsp;See Tara in Action</button>
+      </div>
+      <div class="hero-trust reveal">
+        <span>Trusted by 500+ enterprises</span>
+        <span>70+ countries</span>
+        <span>90%+ evaluation accuracy</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="iv-card">
+
+        <!-- Header -->
+        <div class="iv-header">
+          <div class="iv-live"><div class="iv-dot"></div>Product Manager Interview</div>
+          <div class="iv-timer-wrap">
+            <svg class="iv-timer-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6.5 1.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="8" cy="9" r="5.6" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M8 6.2v3l1.9 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <span class="iv-timer" id="iv-timer">11:00</span>
+          </div>
+        </div>
+
+        <!-- Chat area -->
+        <div class="iv-chat">
+
+          <!-- Previous exchange (dimmed) -->
+          <div class="iv-row tara iv-old">
+            <div class="iv-av-tara">✦</div>
+            <div class="iv-bub" id="iv-tara-prev">Tell me about your experience managing cross-functional stakeholders in a product role…</div>
+          </div>
+          <div class="iv-row cand iv-old">
+            <div class="iv-cand-av">
+              <svg viewBox="0 0 40 40"><use href="#trs-neutral"/></svg>
+            </div>
+            <div class="iv-bub" id="iv-cand-prev">Yes, all set — ready when you are.</div>
+          </div>
+
+          <!-- Current Tara question + waveform -->
+          <div class="iv-row tara">
+            <div class="iv-av-tara">✦</div>
+            <div>
+              <div class="iv-bub" id="iv-tara-cur">How do you handle conflicting priorities between engineering and product?</div>
+              <div class="iv-waveform">
+                <div class="iv-bar" style="height:4px"></div>
+                <div class="iv-bar" style="height:12px"></div>
+                <div class="iv-bar" style="height:16px"></div>
+                <div class="iv-bar" style="height:8px"></div>
+                <div class="iv-bar" style="height:14px"></div>
+                <div class="iv-bar" style="height:10px"></div>
+                <div class="iv-bar" style="height:16px"></div>
+                <div class="iv-bar" style="height:6px"></div>
+                <div class="iv-bar" style="height:14px"></div>
+                <div class="iv-bar" style="height:10px"></div>
+                <div class="iv-bar" style="height:8px"></div>
+                <div class="iv-bar" style="height:4px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Candidate response (typing → text) -->
+          <div class="iv-row cand">
+            <div class="iv-cand-av">
+              <svg viewBox="0 0 40 40"><use href="#trs-neutral"/></svg>
+            </div>
+            <div class="iv-bub" id="iv-cand-cur">
+              <div class="iv-typing"><div class="iv-tdot"></div><div class="iv-tdot"></div><div class="iv-tdot"></div></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Skill scores (5 PM skills · 5-star calibration) -->
+        <div class="iv-skills">
+          <div class="iv-skills-label">Skill Evaluation · Real-time calibration</div>
+          <div class="iv-skill" id="iv-skill-0">
+            <span class="iv-skill-name">Market Analysis</span>
+            <div class="iv-stars" id="iv-stars-0">
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+            </div>
+          </div>
+          <div class="iv-skill" id="iv-skill-1">
+            <span class="iv-skill-name">Product Vision Definition</span>
+            <div class="iv-stars" id="iv-stars-1">
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+            </div>
+          </div>
+          <div class="iv-skill" id="iv-skill-2">
+            <span class="iv-skill-name">Cross-Functional Collaboration</span>
+            <div class="iv-stars" id="iv-stars-2">
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+            </div>
+          </div>
+          <div class="iv-skill" id="iv-skill-3">
+            <span class="iv-skill-name">Strategy Development</span>
+            <div class="iv-stars" id="iv-stars-3">
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+            </div>
+          </div>
+          <div class="iv-skill" id="iv-skill-4">
+            <span class="iv-skill-name">Roadmap Planning</span>
+            <div class="iv-stars" id="iv-stars-4">
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+              <svg class="iv-star" viewBox="0 0 24 24"><path d="M12 2 L14.85 8.5 L22 9.27 L16.55 14.14 L18.18 21 L12 17.27 L5.82 21 L7.45 14.14 L2 9.27 L9.15 8.5 Z"/></svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOLD 2: LOGO RAIL ── -->
+<section id="logos">
+  <div class="logos-label">Hiring teams at the world's most ambitious enterprises</div>
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+      <span class="logo-item">Capgemini</span>
+      <span class="logo-item">Cognizant</span>
+      <span class="logo-item">TCS</span>
+      <span class="logo-item">EY</span>
+      <span class="logo-item">Telstra</span>
+      <span class="logo-item">Deloitte</span>
+      <span class="logo-item">Ericsson</span>
+      <span class="logo-item">Vanguard</span>
+      <span class="logo-item">Capgemini</span>
+      <span class="logo-item">Cognizant</span>
+      <span class="logo-item">TCS</span>
+      <span class="logo-item">EY</span>
+      <span class="logo-item">Telstra</span>
+      <span class="logo-item">Deloitte</span>
+      <span class="logo-item">Ericsson</span>
+      <span class="logo-item">Vanguard</span>
+    </div>
+  </div>
+  <div class="marquee-wrapper" style="margin-top:20px">
+    <div class="marquee-track reverse">
+      <span class="logo-item">Wipro</span>
+      <span class="logo-item">Accenture</span>
+      <span class="logo-item">IBM</span>
+      <span class="logo-item">Infosys</span>
+      <span class="logo-item">PwC</span>
+      <span class="logo-item">KPMG</span>
+      <span class="logo-item">HCL</span>
+      <span class="logo-item">Mphasis</span>
+      <span class="logo-item">Wipro</span>
+      <span class="logo-item">Accenture</span>
+      <span class="logo-item">IBM</span>
+      <span class="logo-item">Infosys</span>
+      <span class="logo-item">PwC</span>
+      <span class="logo-item">KPMG</span>
+      <span class="logo-item">HCL</span>
+      <span class="logo-item">Mphasis</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOLD 3: PROBLEM ── -->
+<section id="problem">
+  <div class="container">
+    <div class="problem-inner">
+      <div>
+        <div class="section-label reveal">Why hiring screening is broken</div>
+        <h2 class="problem-h2 reveal">You're losing great candidates<br>to a process built for<br>a different era.</h2>
+        <div class="stat-card reveal-left" style="transition-delay:0.1s">
+          <div class="stat-card-header">
+            <div><div class="stat-card-icon">⏱</div><div class="stat-card-num">52+ work hours</div></div>
+            <div class="trs-avatar sm"><svg><use href="#trs-sofia"/></svg></div>
+          </div>
+          <div class="stat-card-desc">Spent per role on manual screening calls — before a single qualified candidate reaches your hiring manager.</div>
+        </div>
+        <div class="stat-card reveal-left" style="transition-delay:0.2s">
+          <div class="stat-card-header">
+            <div><div class="stat-card-icon">📅</div><div class="stat-card-num">42% drop-off</div></div>
+            <div class="trs-avatar sm"><svg><use href="#trs-lars"/></svg></div>
+          </div>
+          <div class="stat-card-desc">Top candidates abandon pipelines during screening due to scheduling delays and slow response cycles.</div>
+        </div>
+        <div class="stat-card reveal-left" style="transition-delay:0.3s">
+          <div class="stat-card-header">
+            <div><div class="stat-card-icon">💸</div><div class="stat-card-num">$50K+ per mis-hire</div></div>
+            <div class="trs-avatar sm"><svg><use href="#trs-priya"/></svg></div>
+          </div>
+          <div class="stat-card-desc">Inconsistent rubrics let weak signals through and filter strong candidates out. Every bad hire costs 50–200% of annual salary in re-screening, ramp loss, and severance.</div>
+        </div>
+      </div>
+      <div class="funnel-art reveal">
+        <div class="funnel-eyebrow">A typical enterprise pipeline</div>
+
+        <div class="funnel-tier funnel-tier-1">
+          <span class="ft-num">1,000</span>
+          <span class="ft-label">Applications received</span>
+        </div>
+        <div class="funnel-link"></div>
+
+        <div class="funnel-tier funnel-tier-2">
+          <span class="ft-num">300</span>
+          <span class="ft-label">Scheduled for screening</span>
+        </div>
+        <div class="funnel-link"></div>
+
+        <div class="funnel-tier funnel-tier-3">
+          <span class="ft-num">160</span>
+          <span class="ft-label">Show up to screening</span>
+        </div>
+        <div class="funnel-link"></div>
+
+        <div class="funnel-tier funnel-tier-4">
+          <span class="ft-num">80</span>
+          <span class="ft-label">Qualified for further rounds</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SWEEP DIVIDER -->
+<div class="sweep-divider"></div>
+
+<!-- ── FOLD 3: SOLUTION ── -->
+<section id="solution">
+  <div class="container">
+    <div class="solution-inner">
+      <div class="solution-text">
+        <div class="section-label reveal">Introducing Tara AI</div>
+        <h2 class="solution-h2 reveal">One AI interviewer.<br><span class="gradient-text">Every candidate.<br>Infinite scale.</span></h2>
+        <p class="solution-body reveal">
+          Tara is iMocha's AI-native, voice-based conversational interview agent. It conducts real-time, role-specific interviews — asking the right questions, probing deeper on incomplete answers, and generating structured evaluation reports the moment the interview ends.
+        </p>
+      </div>
+      <div class="pillars reveal">
+        <div class="pillar-card pillar-accent">
+          <div class="pillar-icon">🧠</div>
+          <div class="pillar-title">Adaptive Interviews</div>
+          <div class="pillar-desc">Adaptive probing. Contextual escalation. Thorough evaluation.</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">🎙</div>
+          <div class="pillar-title">Voice-Native</div>
+          <div class="pillar-desc">Conversational, human-like dialogue. Real-time. Unhurried.</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">⚖️</div>
+          <div class="pillar-title">Skills-First</div>
+          <div class="pillar-desc">Competency-based scoring. Accent-neutral. Language-agnostic.</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">📊</div>
+          <div class="pillar-title">Instant Reports</div>
+          <div class="pillar-desc">Structured PDF with scores, transcript, and a clear hire signal.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOLD 4: HOW IT WORKS ── -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="hiw-intro">
+      <div class="section-label reveal">The AI Interview Builder</div>
+      <h2 class="hiw-h2 reveal">From job description<br>to live interview.<br><span class="gradient-text">In three steps.</span></h2>
+    </div>
+    <div class="hiw-steps">
+      <div class="steps-list">
+        <div class="step-item active" data-step="1" onclick="setStep(1)">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <div class="step-title">Enter Your Job Details</div>
+            <div class="step-desc">Provide your job details. Tara reads the full context — to understand precisely what this role demands.</div>
+          </div>
+        </div>
+        <div class="step-item" data-step="2" onclick="setStep(2)">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <div class="step-title">Review the Interview Blueprint</div>
+            <div class="step-desc">Tara infers the right <strong>skills</strong>, the underlying <strong>tasks</strong>, and drafts <strong>sample questions</strong> — your full interview blueprint, ready to review.</div>
+          </div>
+        </div>
+        <div class="step-item" data-step="3" onclick="setStep(3)">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <div class="step-title">Choose Your Interview Mode</div>
+            <div class="step-desc">Pick <strong>AI Mode</strong> for an autonomous, adaptive interview — or <strong>Manual Mode</strong> for razor-sharp control. Either way, live in minutes.</div>
+          </div>
+        </div>
+      </div>
+      <div class="step-mockup-area">
+        <!-- ───── Mockup 1: Job Details ───── -->
+        <div class="step-mockup active" id="mockup-1">
+          <div class="card-label" style="margin-bottom:12px">Job Description</div>
+          <div class="mockup-field filled">Senior Product Manager — AI Knowledge Platform</div>
+          <div class="mockup-field filled" style="font-size:12px;line-height:1.6">We're looking for a PM with 5+ years experience in B2B SaaS, customer discovery rigour, and a track record of shipping AI-assisted knowledge or workflow products. You'll own the roadmap from problem framing to launch…</div>
+          <div style="display:flex;gap:12px;margin-bottom:0">
+            <div class="mockup-field filled" style="flex:1;margin-bottom:12px">Experience: 5–8 years</div>
+            <div class="mockup-field filled" style="flex:1;margin-bottom:12px">Location: Remote</div>
+          </div>
+          <div class="mockup-select lang">
+            <span class="mockup-select-label">Language</span>
+            <span class="mockup-select-val">English (United States)</span>
+            <span class="mockup-select-chev">⌄</span>
+          </div>
+        </div>
+
+        <!-- ───── Mockup 2: Review the Interview Blueprint ───── -->
+        <div class="step-mockup" id="mockup-2">
+          <div class="mode-toggle">
+            <div class="mode-btn active" id="m2-btn-skills"   onclick="setM2View('skills', true)">Skills &amp; Tasks</div>
+            <div class="mode-btn"        id="m2-btn-questions" onclick="setM2View('questions', true)">Sample Questions</div>
+          </div>
+          <div class="m2-meta">⏱ Interview Duration · ~20:00 mins</div>
+
+          <!-- View 1 · Skills & Tasks -->
+          <div id="m2-view-skills">
+            <div class="m2-skills-accordion">
+              <div class="m2-skill">
+                <div class="m2-skill-head">
+                  <span class="m2-skill-name">Customer Empathy</span>
+                  <span class="m2-skill-meta">
+                    <span class="m2-prof">Advanced</span>
+                  </span>
+                </div>
+                <div class="m2-tasks-sub">Tasks</div>
+                <ul class="m2-task-list">
+                  <li>Conduct weekly customer discovery interviews on enterprise knowledge and workflow pain points</li>
+                  <li>Synthesize customer feedback into prioritized problem statements and product opportunity briefs</li>
+                </ul>
+              </div>
+
+              <div class="m2-skill">
+                <div class="m2-skill-head">
+                  <span class="m2-skill-name">Product Roadmap Development</span>
+                  <span class="m2-skill-meta">
+                    <span class="m2-prof">Advanced</span>
+                  </span>
+                </div>
+                <div class="m2-tasks-sub">Tasks</div>
+                <ul class="m2-task-list">
+                  <li>Translate customer needs and AI product vision into scoped roadmap proposals</li>
+                  <li>Prioritize feature candidates using customer impact, feasibility, and strategic trade-off analysis</li>
+                </ul>
+              </div>
+
+              <div class="m2-skill">
+                <div class="m2-skill-head">
+                  <span class="m2-skill-name">Strategic Decision Making</span>
+                  <span class="m2-skill-meta">
+                    <span class="m2-prof">Expert</span>
+                  </span>
+                </div>
+                <div class="m2-tasks-sub">Tasks</div>
+                <ul class="m2-task-list">
+                  <li>Prioritize feature candidates using customer impact, feasibility, and strategic trade-off analysis</li>
+                  <li>Define clear product direction and decision rationale for engineering and design partners</li>
+                  <li>Analyze product usage signals and qualitative feedback to refine feature priorities</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 2 · Sample Questions (hidden by default) -->
+          <div id="m2-view-questions" style="display:none">
+            <div class="m2-question-note">
+              <span class="m2-note-icon">✦</span>
+              <span>In live interviews, Tara asks questions dynamically and probes deeper based on the candidate's responses.</span>
+            </div>
+            <div class="m2-questions">
+              <div class="m2-q">
+                <div class="m2-q-tag">Customer Empathy<span class="m2-q-num"> · Q1</span></div>
+                <div class="m2-q-text">Say product usage data suggests one priority, but qualitative customer feedback points somewhere else — how would you reconcile those signals before changing feature priorities?</div>
+              </div>
+              <div class="m2-q">
+                <div class="m2-q-tag">Product Roadmap Development<span class="m2-q-num"> · Q2</span></div>
+                <div class="m2-q-text">If you had to turn a broad AI product vision and a set of customer needs into a scoped roadmap proposal for the next two quarters, how would you decide what makes the cut and what gets deferred?</div>
+              </div>
+              <div class="m2-q">
+                <div class="m2-q-tag">Strategic Decision Making<span class="m2-q-num"> · Q3</span></div>
+                <div class="m2-q-text">Walk me through a situation where two feature candidates both looked valuable, but you had to choose based on customer impact, feasibility, and strategic trade-offs — what tipped the decision?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ───── Mockup 3: Interview Mode ───── -->
+        <div class="step-mockup" id="mockup-3">
+          <div class="mode-toggle">
+            <div class="mode-btn active" id="btn-ai" onclick="setMode('ai')">✦ &nbsp;AI Mode</div>
+            <div class="mode-btn" id="btn-manual" onclick="setMode('manual')">✎ &nbsp;Manual Mode</div>
+          </div>
+
+          <!-- AI Mode: smart-config preset by Tara -->
+          <div id="mode-ai-content">
+            <div class="m3-ai-intro">
+              <span class="m3-ai-spark">✦</span>
+              <div class="m3-ai-intro-text">
+                <strong>Tara runs the interview in an auto-mode.</strong>
+              </div>
+            </div>
+            <div class="m3-ai-grid">
+              <div class="m3-ai-row">
+                <span class="m3-ai-lbl">Probe depth</span>
+                <span class="m3-ai-val">Adaptive · 1–3 follow-ups per skill</span>
+                <span class="m3-ai-tick">✓</span>
+              </div>
+              <div class="m3-ai-row">
+                <span class="m3-ai-lbl">Duration</span>
+                <span class="m3-ai-val">≈ 18–22 min · scales to candidate signal</span>
+                <span class="m3-ai-tick">✓</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Mode: razor-sharp control -->
+          <div id="mode-manual-content" style="display:none">
+            <div class="m3-manual-tooltip">
+              <span class="m3-tt-icon">✎</span>
+              <div>
+                <strong>Define your own questions and get razor-sharp control over the interview.</strong>
+                <span class="m3-tt-sub">Tara will ask exactly what you write — in your order, without improvising.</span>
+              </div>
+            </div>
+            <div style="margin-bottom:10px">
+              <div class="mockup-field filled" style="font-size:13px;margin-bottom:6px">Q1 &nbsp;·&nbsp; Tell me about a time you reconciled conflicting customer signals.</div>
+              <div class="mockup-field filled" style="font-size:13px;margin-bottom:6px">Q2 &nbsp;·&nbsp; Walk me through your roadmap prioritisation framework.</div>
+              <div class="mockup-field filled" style="font-size:13px;margin-bottom:6px">Q3 &nbsp;·&nbsp; Describe a cross-functional launch you led from kickoff to GA.</div>
+              <div class="mockup-field" style="font-size:13px;color:var(--accent);border-style:dashed;cursor:pointer">＋ &nbsp;Add question…</div>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="width:100%;margin-top:4px;justify-content:center">🚀 &nbsp;Launch Interview</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ARCHITECTURE ── -->
+<section id="architecture">
+  <div class="container">
+    <div class="arch-intro">
+      <div class="section-label reveal">The pipeline behind every interview</div>
+      <h3 class="arch-h3 reveal">Not a black box.<br><span class="gradient-text">A transparent, auditable AI pipeline.</span></h3>
+    </div>
+    <div class="arch-diagram reveal">
+      <div class="arch-start">
+        <span class="arch-start-icon">🎙</span>
+        Candidate joins on voice
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-node-icon">🎧</div>
+        <div class="arch-node-title">Voice Layer</div>
+        <div class="arch-node-item">• Natural, real-time conversation</div>
+        <div class="arch-node-item">• Understands every accent</div>
+        <div class="arch-node-item">• Pause &amp; back-channel detection</div>
+        <div class="arch-node-item">• Robust to background noise</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-node-icon">🧠</div>
+        <div class="arch-node-title">Evaluation LLM</div>
+        <div class="arch-node-item">• Real-time competency mapping</div>
+        <div class="arch-node-item">• Behavioral evidence extraction</div>
+        <div class="arch-node-item">• Bias-audited scoring rubric</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-node-icon">📊</div>
+        <div class="arch-node-title">Report Engine</div>
+        <div class="arch-node-item">• Scores calibrated on a common framework</div>
+        <div class="arch-node-item">• Strengths, gaps, and a clear hire signal</div>
+        <div class="arch-node-item">• Full audio recording with synced transcript</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-end">
+        <span class="arch-end-icon">🏢</span>
+        Decision-ready hiring signal
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── FOLD 6: USE CASES + DEMO ── -->
+<section id="use-cases">
+  <div class="container">
+    <div class="use-cases-intro">
+      <div class="section-label reveal">Built for every hiring scenario</div>
+      <h2 class="use-cases-h2 reveal">One AI interviewer.<br><span class="gradient-text">Every role. Every scale.</span></h2>
+    </div>
+    <div class="use-case-grid">
+      <div class="use-case-card reveal" style="transition-delay:0.05s">
+        <div class="uc-icon">🏭</div>
+        <div class="uc-title">High-Volume Hiring</div>
+        <div class="uc-desc">Screen 100+ candidates in a day across any time zone — without adding headcount.</div>
+        <div class="uc-outcome">80% reduction in coordination effort</div>
+        <div class="uc-avatars">
+          <div class="trs-cluster sm"><div class="trs-avatar sm"><svg><use href="#trs-amara"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-marcus"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-sofia"/></svg></div></div>
+          <span class="uc-avatar-label">100+ candidates, one session</span>
+        </div>
+      </div>
+      <div class="use-case-card reveal" style="transition-delay:0.1s">
+        <div class="uc-icon">💻</div>
+        <div class="uc-title">Technical Role Screening</div>
+        <div class="uc-desc">Assess developers, cloud engineers, architects on role-specific depth.</div>
+        <div class="uc-outcome">Reduce false positives before costly panels</div>
+        <div class="uc-avatars">
+          <div class="trs-cluster sm"><div class="trs-avatar sm"><svg><use href="#trs-khalid"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-lars"/></svg></div></div>
+          <span class="uc-avatar-label">Engineers across every stack</span>
+        </div>
+      </div>
+      <div class="use-case-card reveal" style="transition-delay:0.15s">
+        <div class="uc-icon">🌐</div>
+        <div class="uc-title">Remote & Global Pools</div>
+        <div class="uc-desc">Language-resilient, 24/7 AI interviewer. No time zone friction. No bias.</div>
+        <div class="uc-outcome">Global talent without global coordination</div>
+        <div class="uc-avatars">
+          <div class="trs-cluster sm"><div class="trs-avatar sm"><svg><use href="#trs-mei"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-priya"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-emma"/></svg></div></div>
+          <span class="uc-avatar-label">Any timezone, any accent</span>
+        </div>
+      </div>
+      <div class="use-case-card reveal" style="transition-delay:0.2s">
+        <div class="uc-icon">⚖️</div>
+        <div class="uc-title">DEI-Focused Hiring</div>
+        <div class="uc-desc">Same interview rubric, common evaluation engine — eliminating all interviewer subjectivity.</div>
+        <div class="uc-outcome">Measurable fairness built into first-round screening</div>
+        <div class="uc-avatars">
+          <div class="trs-cluster sm"><div class="trs-avatar sm"><svg><use href="#trs-amara"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-sofia"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-khalid"/></svg></div><div class="trs-avatar sm"><svg><use href="#trs-lars"/></svg></div></div>
+          <span class="uc-avatar-label">Equal evaluation for all</span>
+        </div>
+      </div>
+    </div>
+    <div class="demo-section reveal">
+      <h3 class="demo-h3">Don't take our word for it.<br><span class="gradient-text">Walk through Tara yourself.</span></h3>
+      <p class="demo-sub">Interactive demo — no login required. Explore the full interview builder and a live candidate report at your own pace.</p>
+      <div class="demo-frame">
+        <div class="demo-browser-bar">
+          <div class="browser-dot"></div>
+          <div class="browser-dot"></div>
+          <div class="browser-dot"></div>
+          <div class="browser-url">app.imocha.io/tara-demo</div>
+        </div>
+        <div class="demo-placeholder">
+          <div class="demo-play-btn">▶</div>
+          <div style="font-size:16px;font-weight:600">Launch Interactive Demo</div>
+          <div style="font-size:13px;color:var(--text2)">Supademo · No login required</div>
+        </div>
+      </div>
+      <button class="btn-primary btn-lg cta-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Book a Personalized Demo with Our Team →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOLD 7: SCORING + REPORTING + ROI ── -->
+<section id="scoring">
+  <div class="container">
+    <div class="scoring-intro">
+      <div class="section-label reveal">The Evaluation Engine</div>
+    </div>
+
+    <!-- AI Interview Report Mockup -->
+    <div class="report-section">
+      <h3 class="report-h3 reveal">One interview.<br><span class="gradient-text">A complete hiring picture.</span></h3>
+
+      <div class="rpt-mockup reveal">
+
+        <!-- Title bar -->
+        <div class="rpt-title-bar">
+          <div class="rpt-title">AI Interview Report</div>
+          <div class="rpt-title-actions">
+            <span class="rpt-icon-btn" title="Download PDF">⬇</span>
+            <span class="rpt-icon-btn" title="Close">✕</span>
+          </div>
+        </div>
+
+        <!-- Meta grid -->
+        <div class="rpt-meta-grid">
+          <div class="rpt-meta-cell">
+            <div class="rpt-meta-lbl">Candidate</div>
+            <div class="rpt-meta-val">
+              <div class="rpt-cand-av"><svg viewBox="0 0 40 40"><use href="#trs-neutral"/></svg></div>
+              <div>
+                <div class="rpt-cand-name">Priya Menon</div>
+                <div class="rpt-cand-email">priya.m@candidate.example</div>
+              </div>
+            </div>
+          </div>
+          <div class="rpt-meta-cell">
+            <div class="rpt-meta-lbl">Recommendation</div>
+            <div class="rpt-meta-val"><span class="rpt-rec-pill">✓ Proceed to next round</span></div>
+          </div>
+          <div class="rpt-meta-cell">
+            <div class="rpt-meta-lbl">Interview date</div>
+            <div class="rpt-meta-val"><span class="rpt-date-icon">📅</span>21 May, 2026 · 14:37</div>
+          </div>
+          <div class="rpt-meta-cell">
+            <div class="rpt-meta-lbl">Type of Invitation</div>
+            <div class="rpt-meta-val">Email Invite</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="rpt-tabs">
+          <div class="rpt-tab active" id="rpt-tab-report" onclick="setRptTab('report')">Candidate Report</div>
+          <div class="rpt-tab" id="rpt-tab-audio" onclick="setRptTab('audio')">Audio &amp; Transcriptions</div>
+        </div>
+
+        <!-- Body: Candidate Report view -->
+        <div class="rpt-body" id="rpt-view-report">
+
+          <div class="rpt-section-h">Skill Summary</div>
+          <div class="rpt-table">
+            <div class="rpt-table-head">
+              <span>Skill</span>
+              <span>Level (1–5)</span>
+              <span class="rpt-ai-th">✦ AI Evaluation Notes</span>
+            </div>
+
+            <div class="rpt-row">
+              <div class="rpt-skill-name">Customer Empathy</div>
+              <div class="rpt-stars">
+                <span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star">★</span>
+              </div>
+              <div class="rpt-note">Anchored every priority in customer verbatims. Probed for unspoken friction in 3 of 5 discovery scenarios.</div>
+            </div>
+
+            <div class="rpt-row">
+              <div class="rpt-skill-name">Product Roadmap Development</div>
+              <div class="rpt-stars">
+                <span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star filled">★</span>
+              </div>
+              <div class="rpt-note">Applied a now / next / later framework cleanly across a 6-quarter vision. Protected 20% capacity for the long-horizon bet.</div>
+            </div>
+
+            <div class="rpt-row">
+              <div class="rpt-skill-name">Strategic Decision Making</div>
+              <div class="rpt-stars">
+                <span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star filled">★</span><span class="rpt-star">★</span>
+              </div>
+              <div class="rpt-note">Used impact × confidence sizing to defer two roadmap candidates. Articulated each trade-off in a single sentence.</div>
+            </div>
+          </div>
+
+          <!-- Strengths + Areas -->
+          <div class="rpt-summary-grid">
+            <div class="rpt-summary-card strengths">
+              <div class="rpt-summary-h">
+                <span class="rpt-summary-icon">✓</span> Strengths
+              </div>
+              <ul class="rpt-summary-list">
+                <li>Anchors every prioritization in concrete customer signal — verbatim, behavior, or churn data.</li>
+                <li>Protects long-horizon bets with structured capacity ring-fencing, not vibes.</li>
+                <li>Frames trade-offs in single, repeatable sentences eng &amp; design can act on.</li>
+              </ul>
+            </div>
+            <div class="rpt-summary-card areas">
+              <div class="rpt-summary-h">
+                <span class="rpt-summary-icon">!</span> Areas of Improvement
+              </div>
+              <ul class="rpt-summary-list">
+                <li>Be more explicit about what's getting deferred — and why — when handling ambiguous trade-offs.</li>
+                <li>Data tooling depth (SQL / Amplitude self-serve) trails the bar for a senior IC role.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Recommendation -->
+          <div class="rpt-recommend">
+            <div class="rpt-recommend-head">
+              <span class="rpt-section-h" style="margin:0">Recommendation</span>
+              <span class="rpt-rec-pill">✓ Proceed to next round</span>
+            </div>
+            <p class="rpt-recommend-text">Strong PM signal across all three competencies — roadmap framework and customer-evidence muscle are the standout dimensions. Minor refinement needed on stakeholder ambiguity-handling. Net read: ready for the next round.</p>
+          </div>
+
+        </div>
+
+        <!-- Body: Audio &amp; Transcriptions view (hidden by default) -->
+        <div class="rpt-body" id="rpt-view-audio" style="display:none">
+          <div class="rpt-section-h">Audio &amp; Transcript</div>
+          <p style="font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:18px;max-width:88%">Full session recording with synchronised transcript. Jump to any moment — every claim Tara scored is timestamped to a verbatim quote.</p>
+
+          <!-- Audio player -->
+          <div class="rpt-audio-player">
+            <button class="rpt-audio-play" aria-label="Play">▶</button>
+            <div class="rpt-audio-meta">
+              <div class="rpt-audio-title">Priya Menon — Product Manager interview</div>
+              <div class="rpt-audio-sub">21 May, 2026 · 19 min 42 sec</div>
+            </div>
+            <div class="rpt-audio-wave">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="rpt-audio-time">04:37 / 19:42</div>
+          </div>
+
+          <!-- Transcript snippets -->
+          <div class="rpt-section-h" style="margin-top:24px">Transcript Highlights</div>
+          <div class="rpt-transcript">
+            <div class="rpt-tr-row tara">
+              <div class="rpt-tr-meta"><span class="rpt-tr-speaker">Tara</span><span class="rpt-tr-time">02:14</span></div>
+              <div class="rpt-tr-text">If product usage data suggests one priority, but qualitative customer feedback points somewhere else — how would you reconcile those signals?</div>
+            </div>
+            <div class="rpt-tr-row cand">
+              <div class="rpt-tr-meta"><span class="rpt-tr-speaker">Priya</span><span class="rpt-tr-time">02:31</span></div>
+              <div class="rpt-tr-text">I treat the two signals as different evidence types. Quant tells me what's happening, qual tells me why. I'll run a fast quant cohort cut to verify the qual claim, then weight the decision on the why — because if you can't explain causation, you can't repeat the wins…</div>
+            </div>
+            <div class="rpt-tr-row tara">
+              <div class="rpt-tr-meta"><span class="rpt-tr-speaker">Tara</span><span class="rpt-tr-time">06:48</span></div>
+              <div class="rpt-tr-text">How do you protect the long-horizon roadmap bet when short-term pressure mounts?</div>
+            </div>
+            <div class="rpt-tr-row cand">
+              <div class="rpt-tr-meta"><span class="rpt-tr-speaker">Priya</span><span class="rpt-tr-time">07:02</span></div>
+              <div class="rpt-tr-text">Ring-fence 20% of engineering capacity every quarter — non-negotiable, separate from the roadmap negotiation. And tie a North-Star tripwire so the org sees what we trade away when we defer…</div>
+            </div>
+          </div>
+
+          <div class="rpt-audio-footer">
+            <span class="rpt-audio-foot-item">⬇ &nbsp;Full transcript (.txt)</span>
+            <span class="rpt-audio-foot-item">⬇ &nbsp;Audio file (.mp3)</span>
+            <span class="rpt-audio-foot-item">📋 &nbsp;Copy citations</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ROI Metrics -->
+  </div>
+</section>
+
+<!-- ── FOLD 8: SOCIAL PROOF ── -->
+<section id="proof">
+  <div class="proof-bg"></div>
+  <div class="container" style="position:relative">
+    <div class="proof-intro">
+      <div class="section-label reveal">Proof in production</div>
+      <h2 class="proof-h2 reveal">Real interviews.<br><span class="gradient-text">Real results.</span></h2>
+    </div>
+    <div class="case-study-card reveal">
+      <div class="case-header">
+        <div class="case-logo">🏢 Datamatics Global</div>
+        <div class="case-tag">Enterprise · IT Services</div>
+      </div>
+      <div class="case-quote">"iMocha's Tara has been a useful addition to our initial screening process. It has helped us bring more structure and consistency into early-stage candidate evaluation. We have seen cases where candidates assessed through Tara have progressed to further discussion rounds, which gives us confidence in its value as an L1 screening tool. We also appreciate that the team has been receptive to feedback and continues to enhance the workflow based on practical hiring needs."</div>
+      <div class="case-attribution">— Nidhi T, Manager — Talent Hiring · Datamatics Global</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOLD 9: FAQ ── -->
+<section id="faq">
+  <div class="container">
+    <div class="faq-intro">
+      <h2 class="faq-h2 reveal">Questions worth asking.</h2>
+    </div>
+    <div class="faq-tabs">
+      <button class="faq-tab active" onclick="setFaqTab(0,this)">How It Works</button>
+      <button class="faq-tab" onclick="setFaqTab(1,this)">Candidate Experience</button>
+      <button class="faq-tab" onclick="setFaqTab(2,this)">Interview Mechanics</button>
+      <button class="faq-tab" onclick="setFaqTab(3,this)">Scoring & Reports</button>
+      <button class="faq-tab" onclick="setFaqTab(4,this)">Privacy & Security</button>
+    </div>
+    <div class="faq-panel active" id="faq-0">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What is Tara, exactly? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Tara is iMocha's voice-based conversational AI interview agent. It conducts live, adaptive interviews with candidates, evaluates responses across five competency criteria, and generates structured PDF reports — fully autonomously. Voice layer: Retell.ai (STT + TTS). Evaluation: GPT OSS 120B, configured with domain-specific prompts and scoring guardrails.</div></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">How long do interviews take? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Interviews typically run 5–10 minutes, with a current 20-minute upper limit. Custom time windows are available per client needs.</div></div>
+      </div>
+    </div>
+    <div class="faq-panel" id="faq-1">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What if a candidate asks for clarification? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">If a candidate doesn't understand a question, Tara rephrases it in simpler terms — giving every candidate a fair opportunity to demonstrate their actual knowledge, not just their ability to decode jargon.</div></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What if a candidate wants to restart their answer? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Tara asks a new question covering the same skill area — giving a fresh opportunity while maintaining evaluation integrity. The AI is explicitly designed to support candidates who feel stuck, not penalise them.</div></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Is there a thinking break between questions? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes — about 10 seconds, deliberately. The pause is designed to make the interview feel closer to a real human conversation, giving candidates a natural moment to collect their thoughts before responding.</div></div>
+      </div>
+    </div>
+    <div class="faq-panel" id="faq-2">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Is Tara's interviewing truly adaptive? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes — this is Tara's core differentiator. It doesn't follow a fixed script. If an answer is incomplete, it probes. If it's strong, it escalates complexity. It continues until GPT OSS 120B's confidence threshold for that skill is satisfied, then moves on. No two interviews are identical. Every score reflects genuine capability.</div></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Can Tara modulate its voice quality and speed? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Not currently supported — but voice modulation (quality, pace, and tone control) is actively in our product pipeline. We'll announce this when it ships.</div></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Can the interview length be changed? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Currently, Tara runs a standard fixed interview of approximately 20 minutes. Custom duration controls are on the roadmap.</div></div>
+      </div>
+    </div>
+    <div class="faq-panel" id="faq-3">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">How does the scoring model work? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Each skill is scored across five criteria by GPT OSS 120B: Accuracy, Depth, Clarity, Problem-Solving, and Communication — each rated 0–5. These sum to a Total Skill Score out of 25, mapped to a Skill Level from 1 (Novice) to 5 (Expert). Every note cites specific candidate statements as evidence. No hallucination, no fabricated scores.</div></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What's in the report? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Every report includes: a Skill Summary Table with star ratings and AI Evaluation Notes; Strengths and Areas for Improvement; a final Recommendation (Proceed / Needs Further Evaluation / Not Suitable) with a written rationale; full audio recording; and a complete timestamped transcript.</div></div>
+      </div>
+    </div>
+    <div class="faq-panel" id="faq-4">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">How does Tara handle accents and language differences? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Retell.ai's STT normalises for accents, pauses, and pronunciation variations across global speech patterns. GPT OSS 120B evaluates semantic meaning — what was said — not how it was delivered. Skill scoring is completely decoupled from language fluency or verbal style. Accent ≠ Ability.</div></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">How is candidate data protected? <span class="faq-chevron">⌄</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Audio is encrypted in transit and at rest. Transcripts are used solely for report generation. PII handling and data retention comply with GDPR and SOC 2. No candidate data is used to fine-tune third-party models without explicit consent.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ── -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <div class="cta-waveform" id="cta-waveform"></div>
+  <div class="container" style="position:relative">
+    <div class="trs-cta-strip reveal">
+      <div class="trs-cluster">
+        <div class="trs-avatar"><svg><use href="#trs-amara"/></svg></div>
+        <div class="trs-avatar"><svg><use href="#trs-lars"/></svg></div>
+        <div class="trs-avatar"><svg><use href="#trs-mei"/></svg></div>
+        <div class="trs-avatar"><svg><use href="#trs-marcus"/></svg></div>
+        <div class="trs-avatar"><svg><use href="#trs-sofia"/></svg></div>
+        <div class="trs-avatar"><svg><use href="#trs-priya"/></svg></div>
+      </div>
+      <div class="trs-cta-label">Candidates waiting to be evaluated fairly</div>
+    </div>
+    <h2 class="cta-h2 reveal gradient-text">Your next great hire<br>is already out there.<br>Tara will surface them.</h2>
+    <p class="cta-sub reveal">Start with a live demo. See Tara interview a real candidate. Review an actual report. Make the call yourself.</p>
+    <div class="cta-row reveal">
+      <button class="btn-primary btn-lg cta-primary">Book a Demo — It's Free</button>
+      <button class="btn-ghost btn-lg">Talk to Sales</button>
+    </div>
+    <div class="trust-footnotes reveal">
+      <span class="trust-note">No setup required for demo</span>
+      <span class="trust-note">GDPR & SOC 2 compliant</span>
+      <span class="trust-note">Live in 2 days</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">iMocha</div>
+        <div class="footer-tagline">Brewing a Skills-First Planet</div>
+        <div class="social-links">
+          <a class="social-link" href="#" title="LinkedIn">in</a>
+          <a class="social-link" href="#" title="Twitter">𝕏</a>
+          <a class="social-link" href="#" title="YouTube">▶</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <a class="footer-link" href="#">Tara AI Interview</a>
+        <a class="footer-link" href="#">AI Interview Builder</a>
+        <a class="footer-link" href="#">Skills Assessments</a>
+        <a class="footer-link" href="#">Skills Intelligence Cloud</a>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <a class="footer-link" href="#">About iMocha</a>
+        <a class="footer-link" href="#">Careers</a>
+        <a class="footer-link" href="#">Blog</a>
+        <a class="footer-link" href="#">Press</a>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <a class="footer-link" href="#">Privacy Policy</a>
+        <a class="footer-link" href="#">Terms of Service</a>
+        <a class="footer-link" href="#">GDPR Statement</a>
+        <a class="footer-link" href="#">SOC 2 Certified</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>
+        <div class="footer-copyright">© 2025 iMocha, Inc. All rights reserved.</div>
+        <div class="footer-powered">Voice powered by Retell.ai · Evaluation powered by GPT OSS 120B</div>
+      </div>
+      <div class="footer-contact">
+        <a href="tel:+14089155185">+1 (408) 915 5185</a>
+        <a href="mailto:contact@imocha.io">contact@imocha.io</a>
+        <a href="#">www.imocha.io</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── PARTICLE CANVAS ──
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let W, H;
+
+function resize() {
+  W = canvas.width = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * 1920, y: Math.random() * 1080,
+    vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3,
+    r: Math.random()*1.5+0.5, opacity: Math.random()*0.5+0.1
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0,0,W,H);
+  for (let i=0; i<particles.length; i++) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    if (p.x<0) p.x=W; if (p.x>W) p.x=0;
+    if (p.y<0) p.y=H; if (p.y>H) p.y=0;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(108,71,255,${p.opacity})`;
+    ctx.fill();
+    for (let j=i+1; j<particles.length; j++) {
+      const q=particles[j];
+      const dx=p.x-q.x, dy=p.y-q.y, d=Math.sqrt(dx*dx+dy*dy);
+      if (d<100) {
+        ctx.beginPath();
+        ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+        ctx.strokeStyle=`rgba(108,71,255,${0.06*(1-d/100)})`;
+        ctx.lineWidth=0.5; ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── CTA WAVEFORM ──
+const cw = document.getElementById('cta-waveform');
+for (let i=0; i<60; i++) {
+  const b = document.createElement('div');
+  b.className='cta-bar';
+  b.style.height = (Math.random()*60+10)+'px';
+  b.style.animationDelay = (Math.random()*1.2)+'s';
+  b.style.animationDuration = (Math.random()*0.8+0.8)+'s';
+  cw.appendChild(b);
+}
+
+// ── HERO CHAT ANIMATION ──
+(function(){
+  // Live timer — starts at 11:00, caps at 19:59 (never exceeds 20 mins)
+  let s = 11*60;
+  const timerEl = document.getElementById('iv-timer');
+  setInterval(()=>{
+    if (s < 19*60 + 59) s++;
+    if(timerEl) timerEl.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  }, 1000);
+
+  // PM interview script: 3 hard-coded questions + a tailored follow-up after each.
+  // Each round = one Q + one A. Each skill calibrates exactly once across the full loop.
+  // Skills (index → name): 0 Market Analysis · 1 Product Vision Definition ·
+  //                        2 Cross-Functional Collaboration · 3 Strategy Development · 4 Roadmap Planning
+  const rounds = [
+    // ── R1 · Q1 (Market Research) → calibrates Market Analysis ──
+    {
+      prevT: "Hi, I'm Tara — your AI interviewer today. We'll spend ~20 minutes on a few PM scenarios. Ready?",
+      prevC: 'Yes, all set.',
+      curT:  "Can you walk me through how you'd structure a market research project to uncover unmet customer needs for a new feature?",
+      curC:  '"I’d start with quantitative signal — support tickets, churn comments, NPS verbatims — to surface recurring friction. Then 10–15 problem interviews with the highest-intensity segment: job-stories, no feature talk. I close with a quant survey to size and rank the unmet needs."',
+      calibrate: { skillIdx: 0, rating: 4 },
+    },
+    // ── R2 · Q1 follow-up (probes prioritisation logic) → calibrates Strategy Development ──
+    {
+      prevT: "Can you walk me through how you'd structure a market research project to uncover unmet customer needs?",
+      prevC: '"Quant signal first, then 10–15 problem interviews with the highest-intensity segment, then a sizing survey…"',
+      curT:  "Interesting — how do you decide which of those unmet needs is actually worth building for, versus a sharp pain that’s too niche?",
+      curC:  '"Two filters: market-size sanity check — TAM × frequency — and strategic fit to our product wedge. Then a Wizard-of-Oz prototype to test whether behaviour, not stated intent, actually shifts."',
+      calibrate: { skillIdx: 3, rating: 4 },
+    },
+    // ── R3 · Q2 (Vision → Roadmap) → calibrates Product Vision Definition ──
+    {
+      prevT: "How do you decide which of those unmet needs is actually worth building for?",
+      prevC: '"Market-size filter, strategic fit, then a Wizard-of-Oz prototype to test behaviour shift…"',
+      curT:  "How do you translate a product vision into a concrete roadmap that balances short-term wins with long-term goals?",
+      curC:  '"I anchor the vision in three outcome themes, then break each into a now / next / later lane. Now is committed and revenue-protective. Next is bet-sized and discovery-heavy. Later is the bold play the wins fund."',
+      calibrate: { skillIdx: 1, rating: 5 },
+    },
+    // ── R4 · Q2 follow-up (protects the long-horizon bet) → calibrates Roadmap Planning ──
+    {
+      prevT: "How do you translate a product vision into a concrete roadmap?",
+      prevC: '"Three outcome themes, then now / next / later lanes — bold play funded by the wins…"',
+      curT:  "How do you keep the ‘later’ bold play from getting pushed indefinitely as short-term pressure mounts?",
+      curC:  '"I protect 20% engineering capacity for it every quarter — non-negotiable, separate from the roadmap negotiation. And I tie a North-Star tripwire so the org sees what we trade away when we defer."',
+      calibrate: { skillIdx: 4, rating: 4 },
+    },
+    // ── R5 · Q3 (Cross-Functional Delivery) → calibrates Cross-Functional Collaboration ──
+    {
+      prevT: "How do you keep the ‘later’ bold play from getting pushed indefinitely?",
+      prevC: '"20% protected engineering capacity per quarter, plus a North-Star tripwire…"',
+      curT:  "Describe how you’d coordinate engineering, design, and sales teams to deliver a feature on schedule.",
+      curC:  '"Single source of truth — one shared spec with explicit owners per surface. A 25-minute weekly trio sync on critical-path blockers, not status. And one channel where every commitment has a date."',
+      calibrate: { skillIdx: 2, rating: 5 },
+    },
+    // ── R6 · Q3 follow-up (handles a real-world commit conflict — confirms, no new skill) ──
+    {
+      prevT: "How would you coordinate engineering, design, and sales for on-time delivery?",
+      prevC: '"Shared spec with owners, 25-min trio sync on blockers, one channel where every commitment has a date…"',
+      curT:  "What happens when sales has already committed a date to a customer that engineering says isn’t feasible?",
+      curC:  '"Re-open the trio sync that day. We negotiate scope — never quality — and produce two options: a thinner v1 on the committed date, and a fuller v1.1 with a credible follow-on. Customer hears one voice, fast."',
+      calibrate: null,
+    },
+  ];
+
+  let ri = 0;
+
+  function resetAllStars() {
+    document.querySelectorAll('.iv-skills .iv-star.filled').forEach(s => s.classList.remove('filled'));
+    document.querySelectorAll('.iv-skill.calibrating').forEach(s => s.classList.remove('calibrating'));
+  }
+
+  function calibrate(skillIdx, rating) {
+    const row = document.getElementById('iv-skill-' + skillIdx);
+    const stars = document.querySelectorAll('#iv-stars-' + skillIdx + ' .iv-star');
+    if (!row || !stars.length) return;
+    row.classList.add('calibrating');
+    stars.forEach((star, i) => {
+      setTimeout(() => {
+        if (i < rating) star.classList.add('filled');
+      }, 120 * i);
+    });
+    setTimeout(() => row.classList.remove('calibrating'), 120 * rating + 700);
+  }
+
+  function runRound(r) {
+    const tp = document.getElementById('iv-tara-prev');
+    const cp = document.getElementById('iv-cand-prev');
+    const tc = document.getElementById('iv-tara-cur');
+    const cc = document.getElementById('iv-cand-cur');
+    if (tp) tp.textContent = r.prevT;
+    if (cp) cp.textContent = r.prevC;
+    if (tc) tc.textContent = r.curT;
+    // Candidate "thinking" dots while Tara finishes speaking
+    if (cc) cc.innerHTML = '<div class="iv-typing"><div class="iv-tdot"></div><div class="iv-tdot"></div><div class="iv-tdot"></div></div>';
+    // After 3.2s reveal candidate answer + trigger skill calibration
+    setTimeout(() => {
+      if (cc) cc.textContent = r.curC;
+      if (r.calibrate) calibrate(r.calibrate.skillIdx, r.calibrate.rating);
+    }, 3200);
+  }
+
+  // Boot — all stars empty, run R1
+  resetAllStars();
+  runRound(rounds[ri]);
+
+  // Cycle every 8.5s. When the loop wraps back to R1, reset all stars so the
+  // calibration narrative replays cleanly.
+  setInterval(() => {
+    ri = (ri + 1) % rounds.length;
+    if (ri === 0) resetAllStars();
+    runRound(rounds[ri]);
+  }, 8500);
+})();
+
+// ── SCROLL REVEAL ──
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .reveal-left').forEach(el => io.observe(el));
+
+// ── COUNT-UP ──
+const countIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target;
+      const target = parseInt(el.dataset.target);
+      if (!target) return;
+      let start = 0;
+      const step = target / 60;
+      const timer = setInterval(() => {
+        start += step;
+        if (start >= target) { el.textContent = target; clearInterval(timer); }
+        else el.textContent = Math.floor(start);
+      }, 16);
+      countIO.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-target]').forEach(el => countIO.observe(el));
+
+// ── MODE TOGGLE ──
+function setMode(mode) {
+  const isAI = mode === 'ai';
+  document.getElementById('btn-ai').classList.toggle('active', isAI);
+  document.getElementById('btn-manual').classList.toggle('active', !isAI);
+  document.getElementById('mode-ai-content').style.display = isAI ? 'block' : 'none';
+  document.getElementById('mode-manual-content').style.display = isAI ? 'none' : 'block';
+}
+
+// ── STEP 2 VIEW TOGGLE (with crossfade) ──
+let __m2AutoTimer = null;
+function setM2View(view, userInitiated = false) {
+  const isSkills = view === 'skills';
+  document.getElementById('m2-btn-skills').classList.toggle('active', isSkills);
+  document.getElementById('m2-btn-questions').classList.toggle('active', !isSkills);
+
+  const skillsEl    = document.getElementById('m2-view-skills');
+  const questionsEl = document.getElementById('m2-view-questions');
+  const current = skillsEl.style.display !== 'none' ? skillsEl : questionsEl;
+  const next    = isSkills ? skillsEl : questionsEl;
+  if (current === next) return;
+
+  current.classList.add('m2-fading');
+  setTimeout(() => {
+    current.style.display = 'none';
+    current.classList.remove('m2-fading');
+    next.style.display = 'block';
+    next.classList.add('m2-entering');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => next.classList.remove('m2-entering'));
+    });
+  }, 450);
+
+  // User-initiated click resets the auto-cycle clock
+  if (userInitiated && __m2AutoTimer) {
+    stopM2AutoCycle();
+    startM2AutoCycle();
+  }
+}
+function startM2AutoCycle() {
+  stopM2AutoCycle();
+  __m2AutoTimer = setInterval(() => {
+    const skillsVisible = document.getElementById('m2-view-skills').style.display !== 'none';
+    setM2View(skillsVisible ? 'questions' : 'skills');
+  }, 2500);
+}
+function stopM2AutoCycle() {
+  if (__m2AutoTimer) { clearInterval(__m2AutoTimer); __m2AutoTimer = null; }
+}
+
+// ── REPORT TAB TOGGLE (Candidate Report ⇄ Audio & Transcriptions) ──
+function setRptTab(view) {
+  const isReport = view === 'report';
+  document.getElementById('rpt-tab-report').classList.toggle('active', isReport);
+  document.getElementById('rpt-tab-audio').classList.toggle('active', !isReport);
+  document.getElementById('rpt-view-report').style.display = isReport ? 'block' : 'none';
+  document.getElementById('rpt-view-audio').style.display  = isReport ? 'none' : 'block';
+}
+
+// ── STEP SWITCHER ──
+function setStep(n) {
+  document.querySelectorAll('.step-item').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step-mockup').forEach(m => m.classList.remove('active'));
+  document.querySelector(`.step-item[data-step="${n}"]`).classList.add('active');
+  document.getElementById(`mockup-${n}`).classList.add('active');
+  if (n === 2) startM2AutoCycle(); else stopM2AutoCycle();
+}
+
+// ── FAQ TABS ──
+function setFaqTab(idx, btn) {
+  document.querySelectorAll('.faq-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.faq-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`faq-${idx}`).classList.add('active');
+}
+
+// ── FAQ ACCORDION ──
+function toggleFaq(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.faq-a').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    const a = item.querySelector('.faq-a');
+    a.style.maxHeight = a.scrollHeight + 'px';
+  }
+}
+
+// ── NAV ACTIVE STATE ──
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+const navIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.5 });
+sections.forEach(s => navIO.observe(s));
+</script>
+</body>
+</html>

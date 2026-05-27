@@ -1,0 +1,5 @@
+.DS_Store
+.tara-server.log
+node_modules/
+index.backup.html
+index.v1-preserved.html
